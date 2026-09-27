@@ -365,6 +365,13 @@
         cursor: pointer; font-size: 0.92rem; color: #92400e; font-weight: 600;
     }
     .modal-watch-toggle input[type="checkbox"] { width: auto; transform: scale(1.15); }
+    .plain-checkbox {
+        display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    .plain-checkbox input[type="checkbox"] { width: auto; transform: scale(1.1); }
+    .percent-edit-link {
+        color: var(--primary); font-weight: 700; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; font-size: inherit;
+    }
     .chip {
         padding: 7px 16px; border-radius: 9999px; border: 1px solid var(--border);
         background: #fff; cursor: pointer; font-size: 0.875rem; font-weight: 700; color: var(--text-muted);
@@ -1474,10 +1481,9 @@
         </div>
 
         <div class="form-group">
-            <label>웹소설 여부</label>
-            <label class="modal-watch-toggle">
+            <label class="plain-checkbox">
                 <input type="checkbox" id="modalNovelCheck" onchange="toggleNovelFromModal(this.checked)">
-                <span>이 작품은 웹소설이에요</span>
+                웹소설
             </label>
         </div>
 
@@ -1498,6 +1504,43 @@
         <div class="row">
             <button onclick="saveModal()">저장</button>
             <button class="secondary" onclick="closeModal()">닫기</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= 소장률 수정 모달 ================= -->
+<div id="percentModal" class="modal-overlay" onclick="closePercentModalOverlay(event)">
+    <div class="modal" style="max-width: 380px;" onclick="event.stopPropagation()">
+        <h2 style="font-size: 1.2rem;">소장률 수정</h2>
+        <div class="filter-chips" style="margin: 12px 0 16px;">
+            <button type="button" class="chip active" id="percentModeDirectBtn" onclick="setPercentMode('direct')">% 직접입력</button>
+            <button type="button" class="chip" id="percentModeVolumeBtn" onclick="setPercentMode('volume')">보유/전체 권수</button>
+        </div>
+
+        <div id="percentModeDirect">
+            <div class="form-group">
+                <label for="percentDirectInput">소장률 (%)</label>
+                <input type="number" id="percentDirectInput" min="0" max="100">
+            </div>
+        </div>
+
+        <div id="percentModeVolume" style="display: none;">
+            <div class="row">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="percentOwnedInput">보유 권수</label>
+                    <input type="number" id="percentOwnedInput" min="0" oninput="updatePercentVolumePreview()">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="percentTotalInput">전체 권수</label>
+                    <input type="number" id="percentTotalInput" min="0" oninput="updatePercentVolumePreview()">
+                </div>
+            </div>
+            <div class="hint" id="percentVolumeResultHint" style="margin-top: 10px;">권수를 입력하면 소장률이 자동 계산돼요.</div>
+        </div>
+
+        <div class="row" style="margin-top: 16px;">
+            <button onclick="savePercentModal()">저장</button>
+            <button class="secondary" onclick="closePercentModal()">닫기</button>
         </div>
     </div>
 </div>
@@ -1560,6 +1603,7 @@
     let blacklist = [];
     let currentEditId = null;
     let currentEditRating = 0;
+    let percentModalMode = 'direct';
     let libraryFilter = { type: 'all' };
     let librarySearchQuery = '';
     let searchIncludeKeywords = false;
@@ -2667,7 +2711,7 @@
 
         document.getElementById('modalTitle').textContent = item.title;
         document.getElementById('modalSub').innerHTML =
-            `<span class="badge" data-platform="${escapeHTML(item.platform)}">${platformLabel(item.platform)}</span> 소장률 <input type="number" id="modalPercent" value="${item.percent}" min="0" max="100" style="width:60px;">%`;
+            `<span class="badge" data-platform="${escapeHTML(item.platform)}">${platformLabel(item.platform)}</span> 소장률 <button type="button" class="percent-edit-link" id="modalPercentDisplay" onclick="openPercentModal()">${item.percent}%</button>`;
         document.getElementById('modalKeywords').value = item.keywords.join(', ');
         document.getElementById('modalMemo').value = item.memo || '';
         document.getElementById('modalNewKeywordPreset').value = '';
@@ -2765,8 +2809,6 @@
         if (!item) { closeModal(); return; }
 
         item.rating = currentEditRating || 0;
-        const percentInput = document.getElementById('modalPercent');
-        if (percentInput) item.percent = Math.max(0, Math.min(100, parseInt(percentInput.value, 10) || 0));
         item.memo = document.getElementById('modalMemo').value;
 
         const rawKeywords = document.getElementById('modalKeywords').value;
@@ -2779,6 +2821,69 @@
         renderKeywordRouletteOptions();
         renderList();
         closeModal();
+    }
+
+    // ---------- 소장률 수정 모달 ----------
+
+    function openPercentModal() {
+        const item = library.find(w => w.id === currentEditId);
+        if (!item) return;
+        document.getElementById('percentDirectInput').value = item.percent;
+        document.getElementById('percentOwnedInput').value = '';
+        document.getElementById('percentTotalInput').value = '';
+        document.getElementById('percentVolumeResultHint').textContent = '권수를 입력하면 소장률이 자동 계산돼요.';
+        setPercentMode('direct');
+        document.getElementById('percentModal').classList.add('show');
+    }
+
+    function closePercentModal() {
+        document.getElementById('percentModal').classList.remove('show');
+    }
+
+    function closePercentModalOverlay(event) {
+        if (event.target.id === 'percentModal') closePercentModal();
+    }
+
+    function setPercentMode(mode) {
+        const isDirect = mode === 'direct';
+        document.getElementById('percentModeDirect').style.display = isDirect ? '' : 'none';
+        document.getElementById('percentModeVolume').style.display = isDirect ? 'none' : '';
+        document.getElementById('percentModeDirectBtn').classList.toggle('active', isDirect);
+        document.getElementById('percentModeVolumeBtn').classList.toggle('active', !isDirect);
+        percentModalMode = mode;
+    }
+
+    function updatePercentVolumePreview() {
+        const owned = parseFloat(document.getElementById('percentOwnedInput').value);
+        const total = parseFloat(document.getElementById('percentTotalInput').value);
+        const hint = document.getElementById('percentVolumeResultHint');
+        if (!total || total <= 0 || isNaN(owned)) {
+            hint.textContent = '권수를 입력하면 소장률이 자동 계산돼요.';
+            return;
+        }
+        const pct = Math.max(0, Math.min(100, Math.round((owned / total) * 100)));
+        hint.textContent = `${owned} / ${total}권 → 소장률 ${pct}%`;
+    }
+
+    function savePercentModal() {
+        const item = library.find(w => w.id === currentEditId);
+        if (!item) { closePercentModal(); return; }
+
+        let percent;
+        if (percentModalMode === 'volume') {
+            const owned = parseFloat(document.getElementById('percentOwnedInput').value);
+            const total = parseFloat(document.getElementById('percentTotalInput').value);
+            if (!total || total <= 0 || isNaN(owned)) { alert('전체 권수와 보유 권수를 입력해주세요.'); return; }
+            percent = Math.max(0, Math.min(100, Math.round((owned / total) * 100)));
+        } else {
+            percent = Math.max(0, Math.min(100, parseInt(document.getElementById('percentDirectInput').value, 10) || 0));
+        }
+
+        item.percent = percent;
+        saveToStorage();
+        renderList();
+        document.getElementById('modalPercentDisplay').textContent = percent + '%';
+        closePercentModal();
     }
 
     // ---------- 룰렛 ----------

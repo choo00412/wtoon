@@ -1323,7 +1323,10 @@
                     </div>
                     <button style="flex: none;" onclick="addToBlacklist()">추가</button>
                 </div>
-                <div id="blacklistItems" class="keyword-row" style="margin-top: 12px;"></div>
+                <details class="kw-manual-details" style="margin-top: 12px;">
+                    <summary id="blacklistCountSummary">등록된 목록 보기 (0개)</summary>
+                    <div id="blacklistItems" class="keyword-row" style="margin-top: 8px;"></div>
+                </details>
             </div>
 
             <div class="card">
@@ -1429,20 +1432,15 @@
         </div>
 
         <div class="form-group">
+            <label>키워드</label>
+            <div class="kw-selected-box" id="modalSelectedKeywords" style="margin-bottom: 8px;"></div>
             <details class="kw-details" id="modalKeywordDetails">
                 <summary class="kw-details-summary">
-                    <span>키워드</span>
+                    <span>키워드 검색 / 추가</span>
                     <span class="kw-details-count" id="modalKeywordSummaryCount">선택 없음</span>
                 </summary>
 
                 <div class="keyword-picker">
-                    <div class="kw-section">
-                        <div class="kw-section-label">✓ 선택된 키워드</div>
-                        <div class="kw-selected-box" id="modalSelectedKeywords"></div>
-                    </div>
-
-                    <div class="kw-divider"></div>
-
                     <div class="kw-section">
                         <div class="kw-section-label">🔍 키워드 검색</div>
                         <input type="text" id="modalKeywordSearch" placeholder="키워드 검색..." oninput="setModalKeywordSearch(this.value)">
@@ -1476,6 +1474,14 @@
         </div>
 
         <div class="form-group">
+            <label>웹소설 여부</label>
+            <label class="modal-watch-toggle">
+                <input type="checkbox" id="modalNovelCheck" onchange="toggleNovelFromModal(this.checked)">
+                <span>이 작품은 웹소설이에요</span>
+            </label>
+        </div>
+
+        <div class="form-group">
             <label>정주행</label>
             <label class="modal-watch-toggle">
                 <input type="checkbox" id="modalWatchedCheck" onchange="toggleWatchedFromModal(this.checked)">
@@ -1487,11 +1493,6 @@
         <div class="form-group">
             <label for="modalMemo"> 메모 </label>
             <textarea id="modalMemo" placeholder="자유롭게 적어보세요."></textarea>
-        </div>
-
-        <div class="form-group">
-            <label>그룹에 담기</label>
-            <div class="group-checkbox-list" id="modalGroupCheckboxes"></div>
         </div>
 
         <div class="row">
@@ -2593,7 +2594,7 @@
                     <div class="item-top-row">
                         <span class="item-title">${safeTitle}</span>
                         <span class="badge" data-platform="${safePlatform}">${platformLabel(item.platform)}</span>
-                        <button type="button" class="novel-tag-btn${item.isNovel ? ' active' : ''}" onclick="event.stopPropagation(); toggleNovelTag('${item.id}')">${item.isNovel ? '📖 웹소설' : '+웹소설'}</button>
+                        ${item.isNovel ? '<span class="novel-tag-btn active">📖 웹소설</span>' : ''}
                     </div>
                     <div class="item-meta-row">
                         <span>소장률 <strong style="color: var(--primary);">${item.percent}%</strong></span>
@@ -2628,17 +2629,11 @@
     function renderBlacklist() {
         const box = document.getElementById('blacklistItems');
         if (!box) return;
+        const summary = document.getElementById('blacklistCountSummary');
+        if (summary) summary.textContent = `등록된 목록 보기 (${blacklist.length}개)`;
         box.innerHTML = blacklist.length === 0
             ? '<span class="group-empty-hint">등록된 항목이 없어요.</span>'
             : blacklist.map(t => `<span class="keyword-tag" data-t="${escapeHTML(t)}">#${escapeHTML(t)} <button type="button" onclick="removeFromBlacklist(this.parentElement.dataset.t)" style="border:none;background:none;color:inherit;cursor:pointer;">✕</button></span>`).join('');
-    }
-
-    function toggleNovelTag(id) {
-        const item = library.find(w => w.id === id);
-        if (!item) return;
-        item.isNovel = !item.isNovel;
-        saveToStorage();
-        renderList();
     }
 
     function deleteItem(id) {
@@ -2686,18 +2681,7 @@
 
         updateStarPickerDisplay(currentEditRating);
         renderModalWatchToggle(item);
-
-        const groupBox = document.getElementById('modalGroupCheckboxes');
-        if (groups.length === 0) {
-            groupBox.innerHTML = `<span class="group-empty-hint">서재 화면의 "그룹 만들기"에서 먼저 그룹을 만들어주세요.</span>`;
-        } else {
-            groupBox.innerHTML = groups.map(g => `
-                <label>
-                    <input type="checkbox" value="${g.id}" ${item.groupIds.includes(g.id) ? 'checked' : ''}>
-                    ${escapeHTML(g.name)}
-                </label>
-            `).join('');
-        }
+        document.getElementById('modalNovelCheck').checked = !!item.isNovel;
 
         document.getElementById('detailModal').classList.add('show');
     }
@@ -2722,6 +2706,15 @@
         toggleWatchedToday(currentEditId, checked);
         const item = library.find(w => w.id === currentEditId);
         if (item) renderModalWatchToggle(item);
+    }
+
+    function toggleNovelFromModal(checked) {
+        if (!currentEditId) return;
+        const item = library.find(w => w.id === currentEditId);
+        if (!item) return;
+        item.isNovel = checked;
+        saveToStorage();
+        renderList();
     }
 
     function pickerValueFromEvent(event) {
@@ -2779,9 +2772,6 @@
         const rawKeywords = document.getElementById('modalKeywords').value;
         item.keywords = rawKeywords.split(',').map(k => k.trim()).filter(Boolean);
         item.keywords.forEach(kw => addKeywordPreset(kw));
-
-        const checked = Array.from(document.querySelectorAll('#modalGroupCheckboxes input[type="checkbox"]:checked'));
-        item.groupIds = checked.map(cb => cb.value);
 
         saveToStorage();
         renderGroupChips();

@@ -2270,14 +2270,15 @@
 
     // 텍스트 파싱: "제목 | 소장률% | 총 N화 | 소장 N | 무료 N | 미소장 N | 장편"
     // 뒤쪽 항목은 없어도 되고, 줄바꿈이 사라져 한 줄로 붙어도 분리됨
-    const TEXT_ITEM_REGEX = /(.+?)\s*[|:]\s*(\d{1,3})\s*%(?:\s*\|\s*총\s*(\d+)\s*[화권]\s*\|\s*소장\s*(\d+)\s*\|\s*무료\s*(\d+)\s*\|\s*미소장\s*(\d+))?(?:\s*\|\s*(장편|단편))?/g;
+    const TEXT_ITEM_REGEX = /(.+?)\s*[|:]\s*(\d{1,3})\s*%(?:\s*\|\s*총\s*(\d+)\s*[화권]\s*\|\s*소장\s*(\d+)(?:\s*\|\s*무료\s*(\d+)\s*\|\s*미소장\s*(\d+))?)?(?:\s*\|\s*(장편|단편))?/g;
     const EXTRA_FIELDS = ['total', 'owned', 'free', 'missing', 'length'];
 
     function parseFromText(rawText) {
         return Array.from(rawText.matchAll(TEXT_ITEM_REGEX), m => {
             const item = { title: m[1].trim(), percent: parseInt(m[2], 10) };
             if (m[3] !== undefined) {
-                Object.assign(item, { total: +m[3], owned: +m[4], free: +m[5], missing: +m[6] });
+                Object.assign(item, { total: +m[3], owned: +m[4] });
+                if (m[5] !== undefined) Object.assign(item, { free: +m[5], missing: +m[6] });
             }
             if (m[7]) item.length = m[7];
             return item;
@@ -2929,7 +2930,7 @@
         document.getElementById('modalMemo').value = item.memo || '';
         document.getElementById('modalLength').value = item.length || '';
         document.getElementById('modalEpisodeInfo').textContent = item.total !== undefined
-            ? `총 ${item.total}화 · 소장 ${item.owned} · 무료 ${item.free} · 미소장 ${item.missing}` : '';
+            ? `총 ${item.total}화 · 소장 ${item.owned}` : '';
         setKwFavEdit(false);
         document.getElementById('modalKeywordSearch').value = '';
         modalKeywordSearchQuery = '';

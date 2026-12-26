@@ -1045,6 +1045,30 @@
         #page-rank-works .narrow-wrap { max-width: 960px; }
         .rk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    /* ---------- 화수 범위 ---------- */
+    .ep-range { background: #fff; border-radius: 16px; padding: 12px 16px 8px; margin-bottom: 14px; }
+    .ep-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 800; }
+    .ep-inputs { display: flex; align-items: center; gap: 6px; }
+    .ep-inputs input[type="number"] { width: 68px; padding: 5px 4px; text-align: center; font-weight: 800; font-size: 0.95rem; background: #f4f4f1; border-color: transparent; }
+    .ep-slider { position: relative; height: 34px; margin-top: 4px; }
+    .ep-track { position: absolute; left: 12px; right: 12px; top: 14px; height: 6px; border-radius: 9999px; background: #e9e9e5; }
+    .ep-fill { position: absolute; top: 0; bottom: 0; border-radius: 9999px; background: #18181b; }
+    .ep-slider input[type="range"] { position: absolute; inset: 0; width: 100%; height: 34px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+    .ep-slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 3px solid #18181b; cursor: grab; }
+    .ep-slider input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #18181b; cursor: grab; }
+    .pool-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--text-muted); font-weight: 700; }
+    .pool-reset, .pool-reset:hover { flex: none; background: none; color: var(--text-muted); text-decoration: underline; padding: 4px; font-size: 0.85rem; }
+
+    .ep-ticks { position: relative; height: 24px; margin: -4px 12px 0; }
+    .ep-ticks i { position: absolute; top: 0; width: 1px; height: 5px; background: #c4c4bf; }
+    .ep-ticks i.major { height: 9px; background: #71717a; }
+    .ep-ticks span { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
+    .moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mood, .mood:hover { padding: 10px 0; border-radius: 9999px; background: #fff; color: var(--text-main); font-size: 0.95rem; }
+    .mood.on, .mood.on:hover { background: #18181b; color: #fff; }
+    .recent-toggle { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; font-size: 0.9rem; cursor: pointer; }
+    .recent-toggle input { width: 18px; height: 18px; accent-color: #18181b; }
 </style>
 </head>
 <body>
@@ -1053,7 +1077,7 @@
     <div class="top-bar-inner">
         <div class="top-bar-title">My Wtoon Library</div>
         <div class="top-bar-actions">
-            <button class="secondary btn-small" id="viewModeBtn" onclick="toggleViewMode()">🖥 PC 모드</button>
+            <button class="secondary btn-small" id="viewModeBtn" onclick="toggleViewMode()">PC 모드</button>
             <button class="success btn-small" onclick="pushToCloud()">Upload</button>
             <button class="secondary btn-small" onclick="pullFromCloud()">Load</button>
         </div>
@@ -1079,6 +1103,24 @@
                     <label><input type="radio" name="filterLength" value="all" checked><span>전체</span></label>
                     <label><input type="radio" name="filterLength" value="단편"><span>단편</span></label>
                     <label><input type="radio" name="filterLength" value="장편"><span>장편</span></label>
+                </div>
+
+                <div class="moods" role="group" aria-label="기분" id="moodChips"></div>
+
+                <div class="ep-range">
+                    <div class="ep-head">
+                        <span>화수</span>
+                        <span class="ep-inputs">
+                            <input type="number" id="epMinNum" min="0" aria-label="최소 화수" onchange="setEpisodeRange('min', this.value)"> ~
+                            <input type="number" id="epMaxNum" min="0" aria-label="최대 화수" onchange="setEpisodeRange('max', this.value)"> 화
+                        </span>
+                    </div>
+                    <div class="ep-slider">
+                        <div class="ep-track"><div class="ep-fill" id="epFill"></div></div>
+                        <input type="range" id="epMin" min="0" step="5" aria-label="최소 화수" oninput="setEpisodeRange('min', this.value)">
+                        <input type="range" id="epMax" min="0" step="5" aria-label="최대 화수" oninput="setEpisodeRange('max', this.value)">
+                    </div>
+                    <div class="ep-ticks" id="epTicks" aria-hidden="true"></div>
                 </div>
 
                 <div class="roulette-filters">
@@ -1113,9 +1155,15 @@
                     </div>
                 </div>
 
+                <label class="recent-toggle"><input type="checkbox" id="excludeRecent"> 최근 7일 안에 본 작품 빼기</label>
+
                 <button id="rouletteBtn" class="roulette-pick-btn" onclick="spinRoulette()">
-                    <span class="dice-icon">🎲</span><span id="rouletteBtnLabel">랜덤 픽!</span>
+                    <span id="rouletteBtnLabel">랜덤 픽!</span>
                 </button>
+                <div class="pool-row">
+                    <span id="poolCount" aria-live="polite"></span>
+                    <button type="button" class="pool-reset" onclick="resetRouletteFilters()">조건 초기화</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1294,11 +1342,11 @@
                 <div class="reading-detail-rule"></div>
 
                 <div class="form-group">
-                    <label for="readingEntryText">✒ 오늘의 기록</label>
+                    <label for="readingEntryText">오늘의 기록</label>
                     <textarea id="readingEntryText" placeholder="이 책을 읽으며 떠오른 생각을 적어보세요."></textarea>
                 </div>
                 <div class="reading-entry-toolbar">
-                    <label class="file-upload-btn" for="readingEntryImage">🖼 사진 첨부</label>
+                    <label class="file-upload-btn" for="readingEntryImage">사진 첨부</label>
                     <input type="file" id="readingEntryImage" accept="image/*" style="display:none;" onchange="updateImageChosenLabel()">
                     <span class="file-chosen-label" id="readingImageChosenLabel"></span>
                     <button onclick="addReadingEntry()">기록 남기기</button>
@@ -1317,13 +1365,13 @@
                 <h2>My</h2>
                 <div class="my-menu-list">
                     <button type="button" class="my-menu-item" onclick="showPage('page-analysis'); renderAnalysis();">
-                        <span>📊 분석</span><span class="my-menu-arrow">›</span>
+                        <span>분석</span><span class="my-menu-arrow">›</span>
                     </button>
                     <button type="button" class="my-menu-item" onclick="showPage('page-rank-works'); renderWorkRanking();">
-                        <span>🏆 작품 랭킹</span><span class="my-menu-arrow">›</span>
+                        <span>작품 랭킹</span><span class="my-menu-arrow">›</span>
                     </button>
                     <button type="button" class="my-menu-item" onclick="showPage('page-rank-keywords'); renderKeywordRanking();">
-                        <span>🏷️ 키워드 랭킹</span><span class="my-menu-arrow">›</span>
+                        <span>키워드 랭킹</span><span class="my-menu-arrow">›</span>
                     </button>
                     <button type="button" class="my-menu-item" onclick="showPage('page-wishlist')">
                         <span>Wishlist</span><span class="my-menu-arrow">›</span>
@@ -1362,8 +1410,8 @@
                 <button class="secondary btn-small" onclick="showPage('page-my')">←</button>
             </div>
             <div class="card">
-                <h2>🏆 작품 랭킹
-                    <button type="button" class="secondary btn-small" onclick="openTierEditor()">⚙ 등급 편집</button>
+                <h2>작품 랭킹
+                    <button type="button" class="secondary btn-small" onclick="openTierEditor()">등급 편집</button>
                 </h2>
                 <div class="rank-toolbar">
                     <input type="text" id="rankWorksSearch" placeholder="작품 검색 (초성 가능)" oninput="rankWorksSearch = this.value.trim(); renderWorkRanking();">
@@ -1385,8 +1433,8 @@
                 <button class="secondary btn-small" onclick="showPage('page-my')">←</button>
             </div>
             <div class="card">
-                <h2>🏷️ 키워드 랭킹
-                    <button type="button" class="secondary btn-small" onclick="openTierEditor()">⚙ 등급 편집</button>
+                <h2>키워드 랭킹
+                    <button type="button" class="secondary btn-small" onclick="openTierEditor()">등급 편집</button>
                 </h2>
                 <div class="hint" style="margin-top: 0;">키워드를 <b>끌어서</b> 등급을 옮기거나 같은 줄에서 순서를 바꿔요 (폰은 꾹 누른 채로 끌기). 순서는 <b>앞으로 갈수록 순위가 높아요</b>. 그냥 탭하면 등급 선택창이 떠요.</div>
                 <div class="rank-tabs" id="rankKwTabs"></div>
@@ -1463,14 +1511,14 @@
                 </div>
 
                 <div class="platform-quick-import">
-                    <button class="quick-import-btn quick-import-lezhin" onclick="quickClipboardImport('레진코믹스')">🔴 레진 서재 업데이트</button>
-                    <button class="quick-import-btn quick-import-bomtoon" onclick="quickClipboardImport('봄툰')">🩷 봄툰 서재 업데이트</button>
-                    <button class="quick-import-btn quick-import-ridi" onclick="quickClipboardImport('리디')">🔵 리디 서재 업데이트</button>
+                    <button class="quick-import-btn quick-import-lezhin" onclick="quickClipboardImport('레진코믹스')">레진 서재 업데이트</button>
+                    <button class="quick-import-btn quick-import-bomtoon" onclick="quickClipboardImport('봄툰')">봄툰 서재 업데이트</button>
+                    <button class="quick-import-btn quick-import-ridi" onclick="quickClipboardImport('리디')">리디 서재 업데이트</button>
                 </div>
                 <div class="hint" style="margin: 6px 0 14px;">각 사이트에서 북마클릿 실행 후 복사한 내용을 클립보드에서 바로 읽어와, 그 플랫폼으로 자동 추가합니다. 이미 있는 작품은 건너뛰고 새 작품만 추가돼요. (리디는 실제 소장률을 알 수 없어 새로 추가될 때 0%로 들어오고, 상세 페이지에서 직접 수정하면 돼요)</div>
 
                 <div class="clipboard-import-btn-row">
-                    <button class="clipboard-import-btn" onclick="pasteFromClipboardAndImport()">📋 클립보드에서 가져오기 (위에서 선택한 플랫폼 기준)</button>
+                    <button class="clipboard-import-btn" onclick="pasteFromClipboardAndImport()">클립보드에서 가져오기 (위에서 선택한 플랫폼 기준)</button>
                 </div>
 
                 <div class="form-group">
@@ -1547,7 +1595,7 @@
 <!-- 등급 편집 (이름/색/개수/자동 배정 기준) -->
 <div id="tierEditOverlay" class="sheet-overlay">
     <div class="sheet">
-        <div class="sheet-title">⚙ 등급 편집</div>
+        <div class="sheet-title">등급 편집</div>
         <div class="sheet-sub">작품 랭킹과 키워드 랭킹이 같은 등급을 써요. 저장을 눌러야 적용돼요. 이름을 바꿔도 이미 넣어둔 항목은 그대로예요.</div>
         <div class="sheet-label">프리셋 불러오기</div>
         <div class="sheet-actions" id="tierEditPresets" style="margin-bottom: 14px;"></div>
@@ -1769,7 +1817,7 @@
     function applyWideMode() {
         document.body.classList.toggle('wide-mode', wideMode);
         const btn = document.getElementById('viewModeBtn');
-        if (btn) btn.textContent = wideMode ? '📱 모바일 모드' : '🖥 PC 모드';
+        if (btn) btn.textContent = wideMode ? '모바일 모드' : 'PC 모드';
     }
 
     function toggleViewMode() {
@@ -1895,6 +1943,7 @@
         renderWatchHistory();
         updatePlaceholder();
         initSyncSettings();
+        initRouletteFilters();
     }
 
     function normalizeItem(item) {
@@ -2734,6 +2783,7 @@
     function renderList() {
         const container = document.getElementById('libraryList');
         document.getElementById('totalCount').textContent = library.length;
+        if (document.getElementById('poolCount').textContent) updateRouletteFilterUI();
         container.innerHTML = '';
 
         if (library.length === 0) {
@@ -2769,7 +2819,7 @@
                 .filter(Boolean)
                 .map(g => `<span class="group-tag">${escapeHTML(g.name)}</span>`).join('');
             const lastWatched = item.watchLog.length > 0 ? item.watchLog[item.watchLog.length - 1] : null;
-            const watchHTML = lastWatched ? `<span class="watch-badge">✔ 정주행 ${lastWatched}${item.watchLog.length > 1 ? ` 외 ${item.watchLog.length - 1}회` : ''}</span>` : '';
+            const watchHTML = lastWatched ? `<span class="watch-badge">정주행 ${lastWatched}${item.watchLog.length > 1 ? ` 외 ${item.watchLog.length - 1}회` : ''}</span>` : '';
             const checkboxHTML = selectionMode
                 ? `<input type="checkbox" class="item-select-checkbox" onclick="event.stopPropagation()" onchange="toggleSelectItem('${item.id}', this.checked)" ${selectedIds.has(item.id) ? 'checked' : ''}>`
                 : '';
@@ -2781,7 +2831,7 @@
                         <span class="item-title">${safeTitle}</span>
                         <span class="badge" data-platform="${safePlatform}">${platformLabel(item.platform)}</span>
                         ${item.length ? `<span class="length-tag">${escapeHTML(item.length)}${item.total !== undefined ? ` · ${item.total}화` : ''}</span>` : ''}
-                        ${item.isNovel ? '<span class="novel-tag-btn active">📖 웹소설</span>' : ''}
+                        ${item.isNovel ? '<span class="novel-tag-btn active">웹소설</span>' : ''}
                     </div>
                     <div class="item-meta-row">
                         <span>소장률 <strong style="color: var(--primary);">${item.percent}%</strong></span>
@@ -3055,13 +3105,38 @@
 
     // ---------- 룰렛 ----------
 
-    function spinRoulette() {
-        const filterValue = document.getElementById('filterPlatform').value;
-        const resultBox = document.getElementById('rouletteResult');
-        const btn = document.getElementById('rouletteBtn');
-        const btnLabel = document.getElementById('rouletteBtnLabel');
-        if (btn.classList.contains('spinning')) return;
+    // 작품에 붙인 키워드로 분위기를 판단함. 목록을 고치면 기준이 바뀜
+    const MOODS = {
+        '달달': ['달달물', '힐링물', '순애', '로코', '러브코미디'],
+        '개그': ['개그', '병맛', '러브코미디', '로코'],
+        '잔잔': ['잔잔물', '일상', '힐링물'],
+        '피폐': ['피폐물', '애증', '잔혹/고어']
+    };
+    let mood = null;
 
+    function renderMoodChips() {
+        document.getElementById('moodChips').innerHTML = Object.keys(MOODS).map(name =>
+            `<button type="button" class="mood${mood === name ? ' on' : ''}" aria-pressed="${mood === name}" title="${MOODS[name].join(', ')}" onclick="toggleMood('${name}')">${name}</button>`
+        ).join('');
+    }
+
+    function toggleMood(name) {
+        mood = mood === name ? null : name;
+        onRouletteFilterChange();
+    }
+
+    function recentCutoff() {
+        const d = new Date();
+        d.setDate(d.getDate() - 6); // 오늘 포함 7일
+        return dateKey(d);
+    }
+
+    let epMin = null; // null = 제한 없음
+    let epMax = null;
+    const ROULETTE_PREF_KEY = 'webtoonRoulettePrefs';
+
+    function getRoulettePool() {
+        const filterValue = document.getElementById('filterPlatform').value;
         let pool = library;
         let poolLabel = '전체 플랫폼';
         if (filterValue.startsWith('platform:')) {
@@ -3096,11 +3171,129 @@
             }
         }
 
+        if (epMin !== null || epMax !== null) {
+            // 범위를 좁히면 화수 정보가 없는 작품은 제외
+            pool = pool.filter(item => typeof item.total === 'number'
+                && (epMin === null || item.total >= epMin) && (epMax === null || item.total <= epMax));
+            poolLabel += ` · ${epMin ?? 0}~${epMax ?? ''}화`;
+        }
+
         const lengthValue = document.querySelector('input[name="filterLength"]:checked').value;
         if (lengthValue !== 'all') {
             pool = pool.filter(item => item.length === lengthValue);
             poolLabel += ` · ${lengthValue}`;
         }
+
+        if (mood) {
+            pool = pool.filter(item => item.keywords.some(k => MOODS[mood].includes(k)));
+            poolLabel += ` · ${mood}`;
+        }
+        if (document.getElementById('excludeRecent').checked) {
+            const cutoff = recentCutoff();
+            pool = pool.filter(item => !item.watchLog.some(d => d >= cutoff));
+            poolLabel += ' · 최근 7일 제외';
+        }
+
+        return { pool, poolLabel };
+    }
+
+    function episodeCeiling() {
+        const longest = library.reduce((max, item) => Math.max(max, item.total || 0), 150);
+        return Math.ceil(longest / 10) * 10;
+    }
+
+    function setEpisodeRange(which, raw) {
+        const ceil = episodeCeiling();
+        let v = raw === '' ? null : Math.max(0, Math.round(Number(raw)));
+        if (which === 'min') {
+            epMin = v ? Math.min(v, epMax ?? ceil) : null;
+        } else {
+            epMax = v === null || v >= ceil ? null : Math.max(v, epMin ?? 0);
+        }
+        onRouletteFilterChange();
+    }
+
+    function updateRouletteFilterUI() {
+        renderMoodChips();
+        const ceil = episodeCeiling();
+        const low = Math.min(epMin ?? 0, ceil);
+        const high = Math.min(epMax ?? ceil, ceil);
+        const minEl = document.getElementById('epMin');
+        const maxEl = document.getElementById('epMax');
+        minEl.max = maxEl.max = ceil;
+        minEl.value = low;
+        maxEl.value = high;
+        // 두 손잡이가 오른쪽 끝에서 겹치면 최소 손잡이를 위로
+        minEl.style.zIndex = low > ceil / 2 ? 3 : 1;
+        document.getElementById('epMinNum').value = low;
+        document.getElementById('epMaxNum').value = high;
+        const fill = document.getElementById('epFill');
+        fill.style.left = (low / ceil * 100) + '%';
+        fill.style.right = (100 - high / ceil * 100) + '%';
+
+        let ticks = '';
+        for (let v = 0; v <= ceil; v += 10) {
+            const major = v % 50 === 0;
+            ticks += `<i class="${major ? 'major' : ''}" style="left:${v / ceil * 100}%">${major ? `<span>${v}</span>` : ''}</i>`;
+        }
+        document.getElementById('epTicks').innerHTML = ticks;
+
+        const { pool } = getRoulettePool();
+        const unknown = (epMin !== null || epMax !== null) ? library.filter(i => typeof i.total !== 'number').length : 0;
+        document.getElementById('poolCount').textContent =
+            `${pool.length}편 중에서 뽑아요` + (unknown ? ` · 화수 정보 없는 ${unknown}편 제외` : '');
+    }
+
+    function onRouletteFilterChange() {
+        updateRouletteFilterUI();
+        try {
+            localStorage.setItem(ROULETTE_PREF_KEY, JSON.stringify({
+                range: document.getElementById('filterPlatform').value,
+                rating: document.getElementById('filterRating').value,
+                length: document.querySelector('input[name="filterLength"]:checked').value,
+                epMin, epMax, mood,
+                excludeRecent: document.getElementById('excludeRecent').checked
+            }));
+        } catch (e) { /* 기억만 못 할 뿐이라 무시 */ }
+    }
+
+    function applyRoulettePrefs(p) {
+        const setSelect = (id, value) => {
+            const el = document.getElementById(id);
+            el.value = Array.from(el.options).some(o => o.value === value) ? value : el.options[0].value;
+        };
+        setSelect('filterPlatform', p.range);
+        setSelect('filterRating', p.rating);
+        const radio = document.querySelector(`input[name="filterLength"][value="${['단편', '장편'].includes(p.length) ? p.length : 'all'}"]`);
+        radio.checked = true;
+        epMin = typeof p.epMin === 'number' ? p.epMin : null;
+        epMax = typeof p.epMax === 'number' ? p.epMax : null;
+        mood = Object.hasOwn(MOODS, p.mood || '') ? p.mood : null;
+        document.getElementById('excludeRecent').checked = p.excludeRecent !== false;
+    }
+
+    function initRouletteFilters() {
+        let prefs = {};
+        try { prefs = JSON.parse(localStorage.getItem(ROULETTE_PREF_KEY)) || {}; } catch (e) { /* 기본값 사용 */ }
+        applyRoulettePrefs(prefs);
+        document.querySelectorAll('#filterPlatform, #filterRating, #excludeRecent, input[name="filterLength"]')
+            .forEach(el => el.addEventListener('change', onRouletteFilterChange));
+        updateRouletteFilterUI();
+    }
+
+    function resetRouletteFilters() {
+        applyRoulettePrefs({});
+        onRouletteFilterChange();
+    }
+
+    function spinRoulette() {
+        const filterValue = document.getElementById('filterPlatform').value;
+        const resultBox = document.getElementById('rouletteResult');
+        const btn = document.getElementById('rouletteBtn');
+        const btnLabel = document.getElementById('rouletteBtnLabel');
+        if (btn.classList.contains('spinning')) return;
+
+        const { pool, poolLabel } = getRoulettePool();
 
         if (pool.length === 0) {
             resultBox.classList.remove('rolling', 'revealing');
@@ -3410,7 +3603,7 @@
     function renderReadingBookList() {
         const container = document.getElementById('readingBookList');
         if (readingBooks.length === 0) {
-            container.innerHTML = `<div class="bookshelf-empty">아직 책장이 비어있어요. 위에서 책을 추가해 꽂아보세요 📖</div>`;
+            container.innerHTML = `<div class="bookshelf-empty">아직 책장이 비어있어요. 위에서 책을 추가해 꽂아보세요 </div>`;
             return;
         }
         container.innerHTML = readingBooks.map(book => `
@@ -3467,7 +3660,7 @@
         if (!book) return;
 
         if (book.entries.length === 0) {
-            container.innerHTML = `<div style="padding: 30px 20px; text-align: center; color: var(--text-muted); font-family: 'Noto Serif KR','Nanum Myeongjo',serif;">아직 쓰여진 기록이 없어요. 첫 페이지를 채워보세요 ✒</div>`;
+            container.innerHTML = `<div style="padding: 30px 20px; text-align: center; color: var(--text-muted); font-family: 'Noto Serif KR','Nanum Myeongjo',serif;">아직 쓰여진 기록이 없어요. 첫 페이지를 채워보세요 </div>`;
             return;
         }
 
@@ -4934,7 +5127,7 @@
         if (!box) return;
 
         if (library.length === 0) {
-            box.innerHTML = anCard('📊 분석', '', `<div class="an-empty">서재가 비어있어요. 작품을 추가하면 통계가 나와요.</div>`);
+            box.innerHTML = anCard('분석', '', `<div class="an-empty">서재가 비어있어요. 작품을 추가하면 통계가 나와요.</div>`);
             return;
         }
 
@@ -4946,7 +5139,7 @@
         const ratedCount = library.filter(i => i.rating > 0).length;
         const totalWatch = library.reduce((s, i) => s + i.watchLog.length, 0);
         const done = library.filter(i => i.percent >= 100).length;
-        html += anCard('📊 한눈에 보기', '', `<div class="an-tiles">
+        html += anCard('한눈에 보기', '', `<div class="an-tiles">
             <div class="an-tile"><div class="v">${library.length}</div><div class="l">전체 작품</div></div>
             <div class="an-tile"><div class="v">${avg === null ? '-' : avg.toFixed(2)}</div><div class="l">평균 별점</div></div>
             <div class="an-tile"><div class="v">${ratedCount}</div><div class="l">별점 준 작품</div></div>

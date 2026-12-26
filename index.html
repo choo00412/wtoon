@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>웹툰 서재 & 랜덤 룰렛</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
     :root {
-        --primary: #47799b;
-        --primary-hover: #315d7a;
+        --primary: #18181b;
+        --primary-hover: #000000;
         --danger: #dc2626;
         --danger-hover: #b91c1c;
-        --success: #47799b;
-        --success-hover: #326281;
-        --bg-color: #f3f4f6;
+        --success: #18181b;
+        --success-hover: #000000;
+        --bg-color: #f6f6f3;
         --surface: #ffffff;
-        --text-main: #1f2937;
-        --text-muted: #6b7280;
+        --text-main: #17171f;
+        --text-muted: #5f6070;
         --border: #e5e7eb;
 
         --lezhin: #ef4444;
@@ -35,7 +36,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         background-color: var(--bg-color);
         color: var(--text-main);
         line-height: 1.5;
@@ -155,7 +156,7 @@
     .lib-header-row { flex-wrap: nowrap; gap: 10px; }
     .lib-title { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; }
     .lib-count-badge {
-        display: inline-block; background: #eef2f6; color: var(--primary); font-weight: 800;
+        display: inline-block; background: #f0f0ee; color: var(--primary); font-weight: 800;
         font-size: 0.8rem; padding: 3px 9px; border-radius: 9999px;
     }
     .lib-header-actions { display: flex; gap: 6px; flex: none; }
@@ -206,7 +207,7 @@
     select:focus, textarea:focus {
         outline: none;
         border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(71, 121, 155, 0.15);
+        box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.18);
     }
 
     textarea {
@@ -337,7 +338,7 @@
     }
     .kw-details[open] .kw-details-summary::before { transform: rotate(90deg); }
     .kw-details-count {
-        font-size: 0.78rem; font-weight: 700; color: var(--primary); background: #eef2f6;
+        font-size: 0.78rem; font-weight: 700; color: var(--primary); background: #f0f0ee;
         padding: 3px 10px; border-radius: 9999px;
     }
 
@@ -583,7 +584,7 @@
         font-size: 0.7rem; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--border);
         background: #f3f4f6; color: var(--text-muted); cursor: pointer; flex: none;
     }
-    .novel-tag-btn.active { background: #ede9fe; color: #7c3aed; border-color: #c4b5fd; }
+    .novel-tag-btn.active { background: #f0f0ee; color: #3f3f46; border-color: #d4d4d0; }
     .list-item:last-child { border-bottom: none; }
     .list-item:nth-child(even) { background-color: #f9fafb; }
 
@@ -618,11 +619,11 @@
     .stars-display { color: #f59e0b; letter-spacing: 1px; }
     .keyword-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .keyword-tag {
-        display: inline-block; background: #eef2ff; color: #4338ca;
+        display: inline-block; background: #f0f0ee; color: #3f3f46;
         padding: 3px 10px; border-radius: 9999px; font-size: 0.78rem; font-weight: 600;
     }
     .group-tag {
-        display: inline-block; background: #f3e8ff; color: #234858e0;
+        display: inline-block; background: #ecfccb; color: #3f6212;
         padding: 3px 10px; border-radius: 9999px; font-size: 0.78rem; font-weight: 600;
     }
     .watch-badge {
@@ -646,7 +647,7 @@
     .item-select-checkbox { width: auto; margin-right: 14px; transform: scale(1.3); flex: none; }
     .selection-bar {
         display: none; align-items: flex-end; gap: 10px; flex-wrap: wrap;
-        background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 14px; margin-bottom: 16px;
+        background: #f0f0ee; border: 1px solid #dcdcd8; border-radius: 10px; padding: 14px; margin-bottom: 16px;
     }
     .selection-bar.show { display: flex; }
     .selection-bar .form-group { margin-bottom: 0; min-width: 160px; }
@@ -773,7 +774,7 @@
     .brush-title { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); margin-right: 2px; }
     .brush-btn { padding: 3px 10px; border-radius: 9999px; border: 2px solid; font-size: 0.78rem; font-weight: 900; line-height: 1.4; }
     .brush-btn:hover { filter: brightness(0.96); }
-    .brush-on-msg { font-size: 0.78rem; font-weight: 700; color: var(--primary); background: #eef2f6; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+    .brush-on-msg { font-size: 0.78rem; font-weight: 700; color: var(--primary); background: #f0f0ee; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
 
     .tier-board { display: flex; flex-direction: column; gap: 6px; }
     .trow { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; min-height: 62px; }
@@ -924,6 +925,91 @@
         .item-title { font-size: 1.15rem; }
         .item-meta-row { font-size: 0.92rem; gap: 12px; }
     }
+
+    /* ---------- 새 디자인 ---------- */
+    button, input, select { font-family: inherit; }
+    .card { border-radius: 22px; border: none; box-shadow: 0 2px 16px rgba(23,23,31,0.06); }
+    button { border-radius: 12px; }
+    input[type="number"], input[type="text"], input[type="password"], select, textarea { border-radius: 12px; }
+    h2 { font-weight: 800; letter-spacing: -0.02em; }
+    .length-tag { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #f0f0ee; color: var(--primary); }
+
+    /* 랜덤 정주행 */
+    .roulette-card h2 { font-size: 1.5rem; }
+    .roulette-box, .roulette-box.rolling {
+        margin: 0 0 16px; min-height: 250px; padding: 32px 20px; border: none; border-radius: 20px; color: #fff;
+        background: #18181b;
+    }
+    .roulette-box.rolling { animation: rouletteShimmer 0.6s ease-in-out infinite alternate; }
+    @keyframes rouletteShimmer { to { filter: brightness(1.2); } }
+    .roulette-idle { font-size: 1.3rem; font-weight: 700; }
+    .roulette-box .roulette-title, .roulette-box.rolling .roulette-title { color: #fff; font-size: 2rem; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; margin: 12px 0; }
+    .roulette-box .roulette-title.clickable:hover { color: #fff; }
+    .roulette-box .roulette-meta { color: #c4c4cc; font-size: 1rem; }
+    .roulette-box [style*="var(--danger)"] { color: #ffd0d0 !important; }
+    .roulette-watched { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 14px; border-radius: 9999px; background: rgba(255,255,255,0.14); font-size: 0.9rem; cursor: pointer; }
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: #eeeef3; border-radius: 14px; }
+    .segmented label { margin: 0; cursor: pointer; }
+    .segmented input { position: absolute; opacity: 0; }
+    .segmented span { display: block; text-align: center; padding: 11px 0; border-radius: 11px; font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+    .segmented input:checked + span { background: #fff; color: var(--primary); box-shadow: 0 1px 6px rgba(0,0,0,0.1); }
+    .segmented input:focus-visible + span { outline: 2px solid var(--primary); }
+    .roulette-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .roulette-pick-btn { width: 100%; padding: 17px; font-size: 1.15rem; font-weight: 800; border-radius: 16px; box-shadow: 0 8px 18px rgba(0,0,0,0.15); }
+
+    /* 서재 */
+    #platformChips { flex-wrap: nowrap; overflow-x: auto; }
+    #platformChips .chip { flex: none; }
+    #libraryList { max-height: none; overflow: visible; border: none; }
+    #libraryList .list-item { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 16px; background: #fff; }
+    #libraryList .item-title { letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+    body.wide-mode #libraryList { gap: 10px; }
+    body.wide-mode #libraryList .list-item { width: calc(50% - 5px); margin-bottom: 0; }
+    @media (max-width: 900px) { body.wide-mode #libraryList .list-item { width: 100%; } }
+
+    /* 버튼 hover 색이 탭·칩에 번지지 않게 */
+    .bottom-nav-btn:hover { background: transparent; }
+    .chip:not(.active):hover, .tt-toggle-chip:not(.active):hover { background: #fff; }
+
+    /* ---------- 메인 ---------- */
+    .hero-head { margin: 4px 2px 16px; }
+    .hero-kicker { display: inline-block; padding: 4px 10px; border-radius: 9999px; background: #d9f95d; color: #18181b; font-size: 0.78rem; font-weight: 800; }
+    .roulette-card .hero-head h2 { font-size: 2.1rem; font-weight: 900; letter-spacing: -0.045em; margin: 8px 0 0; }
+    .roulette-box, .roulette-box.rolling { min-height: 290px; border-radius: 28px; background: #18181b; }
+    .roulette-idle { display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 1rem; color: #a1a1aa; }
+    .roulette-idle span { font-size: 5rem; line-height: 1; font-weight: 900; color: #d9f95d; }
+    .roulette-box .roulette-meta { color: #c4c4cc; }
+    .roulette-box .roulette-title, .roulette-box.rolling .roulette-title { letter-spacing: -0.03em; }
+    .roulette-box .roulette-title.clickable:hover { color: #d9f95d; }
+    .roulette-watched input { accent-color: #d9f95d; }
+    .segmented { background: #e9e9e5; border-radius: 9999px; }
+    .segmented span { border-radius: 9999px; }
+    .segmented input:checked + span { background: #18181b; color: #fff; }
+    .roulette-filters label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .roulette-filters select { border-color: transparent; background-color: #fff; font-weight: 700; }
+    .roulette-pick-btn, .roulette-pick-btn:hover { background: #d9f95d; color: #18181b; box-shadow: none; border-radius: 9999px; }
+    .roulette-pick-btn:hover { filter: brightness(0.96); }
+
+    /* ---------- 책장 ---------- */
+    .reading-page-wrap, .reading-page-title, .reading-detail-title { font-family: inherit; }
+    .reading-page-title { text-align: left; justify-content: flex-start; font-size: 1.5rem; letter-spacing: -0.03em; }
+    .reading-add-row { border: none; padding: 0; background: none; gap: 8px; }
+    .reading-add-row label { display: none; }
+    .reading-add-row .form-group { min-width: 0; }
+    .reading-add-row input[type="text"] { background: #f4f4f1; border-color: transparent; }
+    .bookshelf { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 14px; align-items: start; padding: 0; min-height: 0; border: none; background: none; }
+    .book-spine, .book-spine:hover { height: auto; aspect-ratio: 3 / 4; margin: 0; color: #18181b; border-radius: 6px 14px 14px 6px; align-items: flex-start; justify-content: flex-start; padding: 14px 10px 10px 16px; box-shadow: inset 5px 0 0 rgba(0,0,0,0.07); }
+    .book-spine:hover { transform: translateY(-4px); box-shadow: inset 5px 0 0 rgba(0,0,0,0.07), 0 8px 18px rgba(0,0,0,0.1); }
+    .book-spine::before, .book-spine::after { content: none; }
+    .book-spine-title { writing-mode: horizontal-tb; white-space: normal; max-height: none; padding: 0; text-shadow: none; font-size: 0.95rem; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .book-spine-count { text-align: left; left: 16px; bottom: 10px; color: rgba(24,24,27,0.55); font-size: 0.7rem; }
+    .reading-journal { background: none; border: none; }
+    .reading-entry { font-family: inherit; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 10px; padding: 18px 44px 18px 18px; background: #fff; }
+    .reading-entry:last-child { border-bottom: 1px solid var(--border); }
+    .reading-entry::before { content: none; }
+    .reading-entry-date { font-family: inherit; transform: none; background: #f0f0ee; border: none; color: var(--text-muted); border-radius: 9999px; }
+    .reading-entry-text { font-size: 1rem; line-height: 1.75; }
+    #readingEntryText { font-size: 1rem; }
 </style>
 </head>
 <body>
@@ -944,10 +1030,24 @@
     <!-- ================= 메인 페이지 (룰렛만) ================= -->
     <div id="page-main" class="page active">
         <div class="narrow-wrap">
-            <div class="card">
-                <h2>랜덤 정주행</h2>
-                <div class="row" style="align-items: flex-end;">
-                    <div class="form-group" style="margin-bottom: 0;">
+            <div class="roulette-card">
+                <div class="hero-head">
+                    <span class="hero-kicker">랜덤 정주행</span>
+                    <h2>오늘 뭐 볼까?</h2>
+                </div>
+
+                <div id="rouletteResult" class="roulette-box">
+                    <div class="roulette-idle"><span>?</span>버튼을 눌러 한 작품 뽑기</div>
+                </div>
+
+                <div class="segmented" role="radiogroup" aria-label="분량">
+                    <label><input type="radio" name="filterLength" value="all" checked><span>전체</span></label>
+                    <label><input type="radio" name="filterLength" value="단편"><span>단편</span></label>
+                    <label><input type="radio" name="filterLength" value="장편"><span>장편</span></label>
+                </div>
+
+                <div class="roulette-filters">
+                    <div>
                         <label for="filterPlatform">추천 범위</label>
                         <select id="filterPlatform">
                             <option value="all">전체 플랫폼</option>
@@ -959,7 +1059,7 @@
                             <optgroup id="rouletteKeywordOptions" label="내 키워드"></optgroup>
                         </select>
                     </div>
-                    <div class="form-group" style="margin-bottom: 0;">
+                    <div>
                         <label for="filterRating">최소 별점</label>
                         <select id="filterRating">
                             <option value="0">전체 별점</option>
@@ -976,13 +1076,11 @@
                             <option value="5">★5</option>
                         </select>
                     </div>
-                    <button id="rouletteBtn" class="roulette-pick-btn" onclick="spinRoulette()" style="background-color: #486cb9;">
-                        <span class="dice-icon">🎲</span><span id="rouletteBtnLabel">랜덤 픽!</span>
-                    </button>
                 </div>
-                <div id="rouletteResult" class="roulette-box">
-                    <div style="color: var(--text-muted);">오늘 정주행은?</div>
-                </div>
+
+                <button id="rouletteBtn" class="roulette-pick-btn" onclick="spinRoulette()">
+                    <span class="dice-icon">🎲</span><span id="rouletteBtnLabel">랜덤 픽!</span>
+                </button>
             </div>
         </div>
     </div>
@@ -1140,12 +1238,12 @@
     <div id="page-reading" class="page">
         <div class="narrow-wrap">
             <div class="card reading-page-wrap" id="readingListView">
-                <h2 class="reading-page-title">📚 나의 책장</h2>
+                <h2 class="reading-page-title">나의 책장</h2>
 
                 <div class="reading-add-row">
                     <div class="form-group" style="margin-bottom: 0; flex: 1;">
                         <label for="readingBookInput">새 책 제목</label>
-                        <input type="text" id="readingBookInput" placeholder="책장에 꽂을 책 제목을 입력하세요" onkeydown="if(event.key==='Enter'){addReadingBook();}">
+                        <input type="text" id="readingBookInput" placeholder="새 책 제목" onkeydown="if(event.key==='Enter'){addReadingBook();}">
                     </div>
                     <button style="flex: none;" onclick="addReadingBook()">책장에 꽂기</button>
                 </div>
@@ -1505,6 +1603,16 @@
                     </details>
                 </div>
             </details>
+        </div>
+
+        <div class="form-group">
+            <label for="modalLength">분량</label>
+            <select id="modalLength">
+                <option value="">미지정</option>
+                <option value="단편">단편</option>
+                <option value="장편">장편</option>
+            </select>
+            <div class="hint" id="modalEpisodeInfo" style="margin: 6px 0 0;"></div>
         </div>
 
         <div class="form-group">
@@ -1947,7 +2055,7 @@
         if (!rawInput) { alert('내용을 입력해주세요.'); return; }
 
         let parsedItems = [];
-        if (inputType === 'html') {
+        if (inputType === 'html' && !/\|\s*\d{1,3}\s*%\s*\|\s*총/.test(rawInput)) {
             parsedItems = parseGenericHTML(rawInput);
             if (parsedItems.length === 0) {
                 parsedItems = parseFromLezhinHTML(rawInput);
@@ -1963,7 +2071,10 @@
 
         let added = 0, updated = 0, skipped = 0;
 
-        parsedItems.forEach(({ title, percent }) => {
+        parsedItems.forEach(parsed => {
+            const { title, percent } = parsed;
+            const extra = pickExtra(parsed);
+            const detailed = parsed.total !== undefined; // 회차 정보가 있으면 소장률도 실제 값
             if (!title) { skipped++; return; }
             if (blacklist.includes(title)) { skipped++; return; }
             if (percent >= threshold) {
@@ -1971,20 +2082,23 @@
                 if (!existingItem) {
                     library.push({
                         id: genId(),
-                        title, platform, percent: platform === '리디' ? 0 : percent,
+                        title, platform, percent: platform === '리디' && !detailed ? 0 : percent,
+                        ...extra,
                         keywords: [], rating: 0, groupIds: [],
                         memo: '', watchLog: []
                     });
                     added++;
-                } else if (platform === '리디') {
-                    // 리디는 실제 소장률이 아니라 임의 고정값(50%)이라, 이미 있는 작품은 건드리지 않고
-                    // 사용자가 직접 조정해둔 값을 그대로 보존한다. 새 작품 추가만 반영.
-                    skipped++;
-                } else if (existingItem.percent !== percent) {
-                    existingItem.percent = percent;
-                    updated++;
                 } else {
-                    skipped++;
+                    let changed = false;
+                    // 회차 정보 없는 리디 값은 임의의 고정값이라 덮어쓰지 않음
+                    if ((platform !== '리디' || detailed) && existingItem.percent !== percent) {
+                        existingItem.percent = percent;
+                        changed = true;
+                    }
+                    Object.entries(extra).forEach(([k, v]) => {
+                        if (existingItem[k] !== v) { existingItem[k] = v; changed = true; }
+                    });
+                    if (changed) updated++; else skipped++;
                 }
             } else {
                 skipped++;
@@ -1995,7 +2109,7 @@
             saveToStorage();
             renderList();
             document.getElementById('htmlData').value = '';
-            alert(`성공! 신규 추가 ${added}개, 소장률 갱신 ${updated}개 (변동없음/조건미달 제외: ${skipped}개)`);
+            alert(`성공! 신규 추가 ${added}개, 정보 갱신 ${updated}개 (변동없음/조건미달 제외: ${skipped}개)`);
         } else {
             alert(`추가되거나 갱신된 작품이 없습니다. 이미 같은 소장률이거나 기준(${threshold}%)을 넘는 작품이 없습니다.`);
         }
@@ -2095,19 +2209,26 @@
         return result;
     }
 
-    // 봄툰/리디 등 텍스트 줄단위 파싱 ("제목 | 소장률%")
+    // 텍스트 파싱: "제목 | 소장률% | 총 N화 | 소장 N | 무료 N | 미소장 N | 장편"
+    // 뒤쪽 항목은 없어도 되고, 줄바꿈이 사라져 한 줄로 붙어도 분리됨
+    const TEXT_ITEM_REGEX = /(.+?)\s*[|:]\s*(\d{1,3})\s*%(?:\s*\|\s*총\s*(\d+)\s*[화권]\s*\|\s*소장\s*(\d+)\s*\|\s*무료\s*(\d+)\s*\|\s*미소장\s*(\d+))?(?:\s*\|\s*(장편|단편))?/g;
+    const EXTRA_FIELDS = ['total', 'owned', 'free', 'missing', 'length'];
+
     function parseFromText(rawText) {
-        // 줄바꿈이 있든 없든(예: 복사 과정에서 개행이 유실된 경우) 안전하게 "제목 | 퍼센트%" 패턴을
-        // 문자열 전체에서 순서대로 찾아내는 방식. 한 줄에 여러 항목이 이어붙어 있어도 정상 분리됨.
-        const result = [];
-        const regex = /(.+?)\s*[|:]\s*(\d+)\s*%/g;
-        let m;
-        while ((m = regex.exec(rawText)) !== null) {
-            const title = m[1].trim().replace(/^[\n\r]+/, '').trim();
-            const percent = parseInt(m[2], 10);
-            if (title) result.push({ title, percent });
-        }
-        return result;
+        return Array.from(rawText.matchAll(TEXT_ITEM_REGEX), m => {
+            const item = { title: m[1].trim(), percent: parseInt(m[2], 10) };
+            if (m[3] !== undefined) {
+                Object.assign(item, { total: +m[3], owned: +m[4], free: +m[5], missing: +m[6] });
+            }
+            if (m[7]) item.length = m[7];
+            return item;
+        }).filter(item => item.title);
+    }
+
+    function pickExtra(source) {
+        const out = {};
+        EXTRA_FIELDS.forEach(k => { if (source[k] !== undefined && source[k] !== '') out[k] = source[k]; });
+        return out;
     }
 
     // ---------- 플랫폼/그룹 필터 ----------
@@ -2683,6 +2804,7 @@
                     <div class="item-top-row">
                         <span class="item-title">${safeTitle}</span>
                         <span class="badge" data-platform="${safePlatform}">${platformLabel(item.platform)}</span>
+                        ${item.length ? `<span class="length-tag">${escapeHTML(item.length)}${item.total !== undefined ? ` · ${item.total}화` : ''}</span>` : ''}
                         ${item.isNovel ? '<span class="novel-tag-btn active">📖 웹소설</span>' : ''}
                     </div>
                     <div class="item-meta-row">
@@ -2779,6 +2901,9 @@
             `<span class="badge" data-platform="${escapeHTML(item.platform)}">${platformLabel(item.platform)}</span> 소장률 <button type="button" class="percent-edit-link" id="modalPercentDisplay" onclick="openPercentModal()">${item.percent}%</button>`;
         document.getElementById('modalKeywords').value = item.keywords.join(', ');
         document.getElementById('modalMemo').value = item.memo || '';
+        document.getElementById('modalLength').value = item.length || '';
+        document.getElementById('modalEpisodeInfo').textContent = item.total !== undefined
+            ? `총 ${item.total}화 · 소장 ${item.owned} · 무료 ${item.free} · 미소장 ${item.missing}` : '';
         document.getElementById('modalNewKeywordPreset').value = '';
         document.getElementById('modalKeywordSearch').value = '';
         modalKeywordSearchQuery = '';
@@ -2875,6 +3000,7 @@
 
         item.rating = currentEditRating || 0;
         item.memo = document.getElementById('modalMemo').value;
+        item.length = document.getElementById('modalLength').value;
 
         const rawKeywords = document.getElementById('modalKeywords').value;
         item.keywords = rawKeywords.split(',').map(k => k.trim()).filter(Boolean);
@@ -2994,6 +3120,12 @@
             }
         }
 
+        const lengthValue = document.querySelector('input[name="filterLength"]:checked').value;
+        if (lengthValue !== 'all') {
+            pool = pool.filter(item => item.length === lengthValue);
+            poolLabel += ` · ${lengthValue}`;
+        }
+
         if (pool.length === 0) {
             resultBox.classList.remove('rolling', 'revealing');
             resultBox.innerHTML = `<div style="color: var(--danger); font-weight: bold;">"${escapeHTML(poolLabel)}" 조건에 맞는 작품이 없습니다!</div>`;
@@ -3018,8 +3150,8 @@
         function tick() {
             const randomPick = pool[Math.floor(Math.random() * pool.length)];
             resultBox.innerHTML = `
-                <div class="roulette-meta" style="color: #9ca3af;">고르는 중...</div>
-                <div class="roulette-title roulette-tick-text" style="color: #6b7280;">${escapeHTML(randomPick.title)}</div>
+                <div class="roulette-meta">고르는 중...</div>
+                <div class="roulette-title roulette-tick-text">${escapeHTML(randomPick.title)}</div>
             `;
 
             count++;
@@ -3035,9 +3167,9 @@
                     <div class="roulette-title clickable" onclick="openDetail('${finalPick.id}')" title="클릭하면 상세정보로 이동">${escapeHTML(finalPick.title)}</div>
                     <div class="roulette-meta">
                         <span class="badge" data-platform="${escapeHTML(finalPick.platform)}">${platformLabel(finalPick.platform)}</span>
-                        소장률 ${finalPick.percent}%
+                        소장률 ${finalPick.percent}%${finalPick.length ? ` · ${finalPick.length}` : ''}${finalPick.total !== undefined ? ` · ${finalPick.total}화` : ''}
                     </div>
-                    <label style="margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #92400e; cursor: pointer;">
+                    <label class="roulette-watched">
                         <input type="checkbox" id="watchedCheck" style="width: auto; transform: scale(1.2);"
                                onchange="toggleWatchedToday('${finalPick.id}', this.checked)" ${alreadyWatchedToday ? 'checked' : ''}>
                         오늘(${today}) 정주행 완료로 기록
@@ -3291,7 +3423,7 @@
 
     // ---------- 독서 기록장 ----------
 
-    const BOOK_SPINE_COLORS = ['#8B5E3C', '#6B4A7A', '#3E6E63', '#A6452C', '#4A5F7A', '#7A5C40', '#5C7A45', '#7A3E52', '#4A6B7A', '#8A6D1E'];
+    const BOOK_SPINE_COLORS = ['#e7e5df', '#dbe7d3', '#d6e4ea', '#f2dfd3', '#f1e7c6', '#dfe3e8', '#efdcdc', '#d5e8e2'];
 
     function bookSpineColor(title) {
         let hash = 0;
@@ -3308,7 +3440,7 @@
         container.innerHTML = readingBooks.map(book => `
             <div class="book-spine" style="background: ${bookSpineColor(book.title)};" onclick="openBookDetail('${book.id}')" title="${escapeHTML(book.title)}">
                 <span class="book-spine-title">${escapeHTML(book.title)}</span>
-                <span class="book-spine-count">${book.entries.length}개</span>
+                <span class="book-spine-count">기록 ${book.entries.length}</span>
             </div>
         `).join('');
     }
@@ -3705,6 +3837,7 @@
                     memo: typeof item.memo === 'string' ? item.memo : '',
                     watchLog: Array.isArray(item.watchLog) ? item.watchLog : [],
                     isNovel: item.isNovel === true,
+                    ...pickExtra(item),
                     ...(item.tier ? { tier: item.tier } : {}),
                     ...(typeof item.rankPos === 'number' ? { rankPos: item.rankPos } : {})
                 }));
@@ -3737,6 +3870,9 @@
                 }
 
                 if (item.isNovel === true) existingItem.isNovel = true;
+                Object.entries(pickExtra(item)).forEach(([k, v]) => {
+                    if (existingItem[k] === undefined || existingItem[k] === '') existingItem[k] = v;
+                });
 
                 // 수동으로 매긴 등급은 이 기기에 등급이 없을 때만 가져옴 (기존 수동 등급 우선)
                 if (item.tier && !existingItem.tier) {
@@ -3929,7 +4065,7 @@
         ],
         '가챠형 (SSR·SR·R·N)': [
             { id: 'g_SSR', name: 'SSR', color: '#f59e0b', min: 4.5 },
-            { id: 'g_SR', name: 'SR', color: '#a855f7', min: 3.5 },
+            { id: 'g_SR', name: 'SR', color: '#14b8a6', min: 3.5 },
             { id: 'g_R', name: 'R', color: '#3b82f6', min: 2.5 },
             { id: 'g_N', name: 'N', color: '#9ca3af', min: 0.5 }
         ]
@@ -4666,7 +4802,7 @@
 
     function addTierToDraft() {
         if (tierEditDraft.length >= 12) { alert('등급은 최대 12개까지 만들 수 있어요.'); return; }
-        tierEditDraft.push({ id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '새 등급', color: '#8b5cf6', min: 0 });
+        tierEditDraft.push({ id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: '새 등급', color: '#0d9488', min: 0 });
         renderTierEditor();
         const rows = document.getElementById('tierEditRows');
         if (rows.lastElementChild) rows.lastElementChild.scrollIntoView({ block: 'nearest' });

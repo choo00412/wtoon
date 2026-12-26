@@ -1010,6 +1010,41 @@
     .reading-entry-date { font-family: inherit; transform: none; background: #f0f0ee; border: none; color: var(--text-muted); border-radius: 9999px; }
     .reading-entry-text { font-size: 1rem; line-height: 1.75; }
     #readingEntryText { font-size: 1rem; }
+
+    /* ---------- 키워드 선택 ---------- */
+    .kwp input[type="text"] { background: #f4f4f1; border-color: transparent; }
+    .kwp-selected { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; min-height: 30px; align-items: center; }
+    .kwp-picked { padding: 6px 12px; border-radius: 9999px; font-size: 0.85rem; }
+    .kwp-empty { color: var(--text-muted); font-size: 0.85rem; }
+    .kwp-tabs { display: flex; gap: 4px; overflow-x: auto; margin: 10px 0 12px; border-bottom: 1px solid var(--border); }
+    .kwp-tabs .chip, .kwp-tabs .chip:not(.active):hover { flex: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 10px; }
+    .kwp-tabs .chip.active { color: var(--text-main); border-bottom-color: var(--text-main); background: none; }
+    .kwp-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kwp-chip, .kwp-chip:hover { padding: 9px 14px; border-radius: 9999px; font-size: 0.9rem; background: #f4f4f1; color: var(--text-main); }
+    .kwp-chip.on, .kwp-chip.on:hover { background: #d9f95d; color: #18181b; font-weight: 800; }
+    .kwp-chip.new { background: #fff; border: 1.5px dashed #a1a1aa; }
+    .kwp-fav-btn, .kwp-fav-btn:hover { background: none; color: var(--text-muted); font-size: 0.8rem; padding: 10px 0 0; }
+    .kwp-fav-btn.on { color: var(--text-main); }
+
+    /* ---------- 작품 랭킹 ---------- */
+    .rk-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .rk-tab, .rk-tab:hover { flex: none; padding: 9px 14px; border-radius: 9999px; background: #f0f0ee; color: var(--text-main); font-size: 0.95rem; }
+    .rk-tab small { margin-left: 5px; opacity: 0.6; }
+    .rk-tab.on, .rk-tab.on:hover { background: #18181b; color: #fff; }
+    .rk-head { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 4px; padding-bottom: 8px; border-bottom: 3px solid var(--tier); font-size: 1.4rem; font-weight: 900; }
+    .rk-head small { font-size: 0.8rem; color: var(--text-muted); }
+    .rk-list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 28px; }
+    .rk-row, .rk-row:hover { display: flex; align-items: center; gap: 14px; padding: 13px 4px; border-radius: 0; background: none; border-bottom: 1px solid var(--border); color: var(--text-main); text-align: left; font-size: 1rem; font-weight: 600; }
+    .rk-row:hover { background: #f6f6f3; }
+    .rk-row b { flex: none; width: 28px; text-align: center; color: var(--text-muted); font-size: 0.95rem; }
+    .rk-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+    .rk-row small { flex: none; color: #b45309; font-weight: 700; }
+    .rk-row.top b { color: var(--text-main); font-size: 1.3rem; font-weight: 900; }
+    .rk-row.top span { font-weight: 800; font-size: 1.08rem; }
+    @media (min-width: 900px) {
+        #page-rank-works .narrow-wrap { max-width: 960px; }
+        .rk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
 </style>
 </head>
 <body>
@@ -1330,10 +1365,13 @@
                 <h2>🏆 작품 랭킹
                     <button type="button" class="secondary btn-small" onclick="openTierEditor()">⚙ 등급 편집</button>
                 </h2>
-                <div class="hint" style="margin-top: 0;">별점 기준으로 자동 배정돼 있어요. 작품을 <b>끌어서</b> 등급을 옮기거나 같은 줄에서 순서를 바꿔요 (폰은 꾹 누른 채로 끌기). 순서는 <b>앞으로 갈수록 순위가 높아요</b>. 그냥 탭하면 등급 선택창이 떠요.</div>
                 <div class="rank-toolbar">
                     <input type="text" id="rankWorksSearch" placeholder="작품 검색 (초성 가능)" oninput="rankWorksSearch = this.value.trim(); renderWorkRanking();">
-                    <button type="button" class="secondary btn-small" onclick="resetWorkTiersToRating()">별점으로 초기화</button>
+                    <button type="button" class="secondary btn-small" id="rankEditBtn" onclick="toggleRankEdit()">순서 편집</button>
+                </div>
+                <div id="rankEditHelp" style="display: none;">
+                    <div class="hint" style="margin-top: 0;">끌어서 등급과 순서를 바꿔요 (폰은 꾹 누른 채로). 탭하면 등급 선택창이 떠요.</div>
+                    <button type="button" class="secondary btn-small" style="margin-bottom: 12px;" onclick="resetWorkTiersToRating()">별점으로 초기화</button>
                 </div>
                 <div id="rankWorksBody"></div>
             </div>
@@ -1565,44 +1603,16 @@
 
         <div class="form-group">
             <label>키워드</label>
-            <div class="kw-selected-box" id="modalSelectedKeywords" style="margin-bottom: 8px;"></div>
-            <details class="kw-details" id="modalKeywordDetails">
-                <summary class="kw-details-summary">
-                    <span>키워드 검색 / 추가</span>
-                    <span class="kw-details-count" id="modalKeywordSummaryCount">선택 없음</span>
-                </summary>
-
-                <div class="keyword-picker">
-                    <div class="kw-section">
-                        <div class="kw-section-label">🔍 키워드 검색</div>
-                        <input type="text" id="modalKeywordSearch" placeholder="키워드 검색..." oninput="setModalKeywordSearch(this.value)">
-                    </div>
-
-                    <div class="kw-section">
-                        <div class="kw-section-label">카테고리</div>
-                        <div class="filter-chips" id="modalKeywordCategoryTabs" style="margin-bottom: 0;"></div>
-                    </div>
-
-                    <div class="kw-section" style="margin-bottom: 0;">
-                        <div class="kw-section-label">목록에서 선택 (클릭해서 추가/해제)</div>
-                        <div class="kw-panel-box">
-                            <div class="filter-chips modal-keyword-scroll" id="modalKeywordPresets"></div>
-                        </div>
-                    </div>
-
-                    <details class="kw-manual-details">
-                        <summary>＋ 목록에 없는 키워드 직접 추가 / 텍스트로 한번에 입력</summary>
-                        <div class="row" style="align-items: flex-end; margin-bottom: 10px;">
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <input type="text" id="modalNewKeywordPreset" placeholder="새 키워드 입력">
-                            </div>
-                            <button type="button" class="secondary btn-small" style="flex: none;" onclick="addKeywordPresetFromModal()">추가</button>
-                        </div>
-                        <div class="hint" style="margin: 0 0 6px;">아래에 쉼표로 구분해서 직접 입력/수정할 수도 있어요.</div>
-                        <input type="text" id="modalKeywords" placeholder="예: 집착공, 순진수" oninput="renderModalKeywordPresets(); renderModalSelectedKeywords();">
-                    </details>
-                </div>
-            </details>
+            <div class="kwp">
+                <div class="kwp-selected" id="modalSelectedKeywords"></div>
+                <input type="text" id="modalKeywordSearch" placeholder="키워드 검색 또는 새로 입력 (초성 가능)" autocomplete="off"
+                    oninput="setModalKeywordSearch(this.value)"
+                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitModalKeyword(); }">
+                <div class="kwp-tabs" id="modalKeywordCategoryTabs"></div>
+                <div class="kwp-list" id="modalKeywordPresets"></div>
+                <button type="button" class="kwp-fav-btn" id="kwFavEditBtn" onclick="toggleKwFavEdit()">☆ 즐겨찾기 편집</button>
+                <input type="hidden" id="modalKeywords">
+            </div>
         </div>
 
         <div class="form-group">
@@ -1777,7 +1787,7 @@
         "수": ["가난수","감자수","강수","계략수","공이었수","군림수","귀염수","까칠수","능글수","능력수","다공일수","다정수","단정수","도망수","동정수","떡대수","명랑수","무심수","무자각수","문란수","미남수","미인수","반항수","상처수","성실수","소심수","순진수","아방수","안경수","얼빠수","연상수","연하수","외유내강수","유혹수","임신수","잔망수","적극수","절륜수","지랄수","직진수","집착수","짝사랑수","츤데레수","평범수","허당수","헌신수","호구수"]
     };
     const KEYWORD_CATEGORY_NAMES = Object.keys(KEYWORD_CATEGORIES);
-    const MODAL_TAB_NAMES = ['⭐ 즐겨찾기', ...KEYWORD_CATEGORY_NAMES, '커스텀'];
+    const MODAL_TAB_NAMES = ['자주 쓰는', ...KEYWORD_CATEGORY_NAMES, '커스텀'];
     let modalActiveKeywordCategory = MODAL_TAB_NAMES[0];
     let modalKeywordSearchQuery = '';
 
@@ -2555,23 +2565,9 @@
     function renderModalSelectedKeywords() {
         const box = document.getElementById('modalSelectedKeywords');
         if (!box) return;
-        const current = getModalKeywordArray();
-
-        const summaryCount = document.getElementById('modalKeywordSummaryCount');
-        if (summaryCount) {
-            summaryCount.textContent = current.length === 0 ? '선택 없음' : `${current.length}개 선택됨`;
-        }
-
-        if (current.length === 0) {
-            box.innerHTML = `<span class="kw-selected-empty">아직 선택된 키워드가 없어요. 아래에서 골라보세요.</span>`;
-            return;
-        }
-        box.innerHTML = current.map(kw => `
-            <span class="kw-selected-chip">
-                ${escapeHTML(kw)}
-                <button type="button" data-kw="${escapeHTML(kw)}" onclick="removeModalKeyword(this.dataset.kw)">✕</button>
-            </span>
-        `).join('');
+        box.innerHTML = getModalKeywordArray().map(kw =>
+            `<button type="button" class="kwp-picked" data-kw="${escapeHTML(kw)}" onclick="removeModalKeyword(this.dataset.kw)" aria-label="${escapeHTML(kw)} 빼기">${escapeHTML(kw)} <span aria-hidden="true">✕</span></button>`
+        ).join('') || '<span class="kwp-empty">선택한 키워드가 없어요</span>';
     }
 
     function renderModalKeywordCategoryTabs() {
@@ -2595,94 +2591,74 @@
         renderModalKeywordPresets();
     }
 
+    let kwFavEdit = false;
+
+    function setKwFavEdit(on) {
+        kwFavEdit = on;
+        const btn = document.getElementById('kwFavEditBtn');
+        btn.textContent = on ? '완료' : '☆ 즐겨찾기 편집';
+        btn.classList.toggle('on', on);
+    }
+
+    function toggleKwFavEdit() {
+        setKwFavEdit(!kwFavEdit);
+        renderModalKeywordPresets();
+    }
+
+    // 즐겨찾기 먼저, 그다음 많이 붙인 순
+    function frequentKeywords() {
+        const counts = countKeywordUse();
+        const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'ko'));
+        return Array.from(new Set([...keywordFavorites, ...top])).slice(0, Math.max(20, keywordFavorites.length));
+    }
+
     function renderModalKeywordPresets() {
         const box = document.getElementById('modalKeywordPresets');
         if (!box) return;
-        box.innerHTML = '';
         const current = getModalKeywordArray();
-
-        // 칩 하나 = [선택용 버튼] + [즐겨찾기 별표 버튼] 두 부분으로 된 알약 하나
-        const makeChip = (kw) => {
-            const wrap = document.createElement('span');
-            wrap.className = 'chip-with-star';
-
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'chip' + (current.includes(kw) ? ' active' : '');
-            btn.textContent = kw;
-            btn.addEventListener('click', () => toggleModalKeywordPreset(kw));
-
-            const star = document.createElement('button');
-            star.type = 'button';
-            star.className = 'chip-star' + (isKeywordFavorite(kw) ? ' active' : '');
-            star.textContent = isKeywordFavorite(kw) ? '★' : '☆';
-            star.title = '즐겨찾기';
-            star.addEventListener('click', (e) => { e.stopPropagation(); toggleKeywordFavorite(kw); });
-
-            wrap.appendChild(btn);
-            wrap.appendChild(star);
-            return wrap;
-        };
-
-        if (modalKeywordSearchQuery) {
-            // 검색 중에는 모든 카테고리를 통틀어 매칭되는 키워드만 보여줌
-            const allCats = [...KEYWORD_CATEGORY_NAMES, '커스텀'];
-            let found = false;
-            allCats.forEach(cat => {
-                const list = cat === '커스텀' ? getCustomKeywordList() : KEYWORD_CATEGORIES[cat];
-                const matches = list.filter(kw => matchesSearchText(kw, modalKeywordSearchQuery));
-                if (matches.length === 0) return;
-                found = true;
-                const block = document.createElement('div');
-                block.className = 'keyword-group-block';
-                const title = document.createElement('div');
-                title.className = 'keyword-group-title';
-                title.textContent = cat;
-                block.appendChild(title);
-                const row = document.createElement('div');
-                row.className = 'filter-chips';
-                row.style.marginBottom = '0';
-                matches.forEach(kw => row.appendChild(makeChip(kw)));
-                block.appendChild(row);
-                box.appendChild(block);
-            });
-            if (!found) box.innerHTML = `<span class="group-empty-hint">"${escapeHTML(modalKeywordSearchQuery)}"와(과) 일치하는 키워드가 없습니다.</span>`;
-            return;
-        }
+        const query = modalKeywordSearchQuery;
+        const typed = document.getElementById('modalKeywordSearch').value.trim().replace(/^#+/, '').trim();
+        const all = Array.from(new Set([...KEYWORD_CATEGORY_NAMES.flatMap(c => KEYWORD_CATEGORIES[c]), ...getCustomKeywordList()]));
 
         let list;
-        if (modalActiveKeywordCategory === '⭐ 즐겨찾기') {
-            list = keywordFavorites.slice().sort((a, b) => a.localeCompare(b, 'ko'));
-        } else if (modalActiveKeywordCategory === '커스텀') {
-            list = getCustomKeywordList();
-        } else {
-            list = KEYWORD_CATEGORIES[modalActiveKeywordCategory] || [];
-        }
+        if (query) list = all.filter(kw => matchesSearchText(kw, query));
+        else if (modalActiveKeywordCategory === '자주 쓰는') list = frequentKeywords();
+        else if (modalActiveKeywordCategory === '커스텀') list = getCustomKeywordList();
+        else list = KEYWORD_CATEGORIES[modalActiveKeywordCategory] || [];
 
-        if (list.length === 0) {
-            box.innerHTML = modalActiveKeywordCategory === '⭐ 즐겨찾기'
-                ? `<span class="group-empty-hint">아직 즐겨찾기한 키워드가 없어요. 키워드 옆 ☆를 눌러 추가해보세요.</span>`
-                : `<span class="group-empty-hint">아직 이 카테고리에 커스텀 키워드가 없습니다. 아래에서 새로 추가해보세요.</span>`;
-            return;
+        let html = list.map(kw => {
+            const on = current.includes(kw);
+            const fav = isKeywordFavorite(kw);
+            const pressed = kwFavEdit ? fav : on;
+            return `<button type="button" class="kwp-chip${pressed ? ' on' : ''}" aria-pressed="${pressed}" data-kw="${escapeHTML(kw)}" onclick="onKeywordChip(this.dataset.kw)">${kwFavEdit ? (fav ? '★ ' : '☆ ') : ''}${escapeHTML(kw)}</button>`;
+        }).join('');
+
+        if (typed && !isChosungQuery(typed) && !all.includes(typed) && !current.includes(typed)) {
+            html += `<button type="button" class="kwp-chip new" onclick="submitModalKeyword()">+ "${escapeHTML(typed)}" 새로 추가</button>`;
         }
-        list.forEach(kw => box.appendChild(makeChip(kw)));
+        box.innerHTML = html || '<span class="kwp-empty">아직 없어요. 위에 입력해서 추가해보세요.</span>';
     }
 
-    function addKeywordPresetFromModal() {
-        const input = document.getElementById('modalNewKeywordPreset');
-        const kw = input.value.trim();
-        if (!kw) { alert('추가할 키워드를 입력해주세요.'); return; }
+    function onKeywordChip(kw) {
+        if (kwFavEdit) toggleKeywordFavorite(kw);
+        else toggleModalKeywordPreset(kw);
+    }
 
-        addKeywordPreset(kw);
-        saveToStorage();
+    // Enter: 일치하는 키워드가 있으면 선택, 없으면 새로 추가
+    function submitModalKeyword() {
+        const input = document.getElementById('modalKeywordSearch');
+        const kw = input.value.trim().replace(/^#+/, '').trim();
+        if (!kw) return;
+        const isNew = findKeywordCategory(kw) === '커스텀' && !getCustomKeywordList().includes(kw);
+        if (isNew) {
+            addKeywordPreset(kw);
+            saveToStorage();
+            renderKeywordChips();
+            renderKeywordRouletteOptions();
+        }
         input.value = '';
-        modalActiveKeywordCategory = findKeywordCategory(kw) === '커스텀' ? '커스텀' : findKeywordCategory(kw);
-        document.getElementById('modalKeywordSearch').value = '';
         modalKeywordSearchQuery = '';
-        renderModalKeywordCategoryTabs();
         toggleModalKeywordPreset(kw, true);
-        renderKeywordChips();
-        renderKeywordRouletteOptions();
     }
 
     // ---------- 서재 선택 모드 (여러 작품 골라서 그룹에 담기) ----------
@@ -2904,14 +2880,13 @@
         document.getElementById('modalLength').value = item.length || '';
         document.getElementById('modalEpisodeInfo').textContent = item.total !== undefined
             ? `총 ${item.total}화 · 소장 ${item.owned} · 무료 ${item.free} · 미소장 ${item.missing}` : '';
-        document.getElementById('modalNewKeywordPreset').value = '';
+        setKwFavEdit(false);
         document.getElementById('modalKeywordSearch').value = '';
         modalKeywordSearchQuery = '';
         modalActiveKeywordCategory = MODAL_TAB_NAMES[0];
         renderModalKeywordCategoryTabs();
         renderModalKeywordPresets();
         renderModalSelectedKeywords();
-        document.getElementById('modalKeywordDetails').removeAttribute('open');
 
         updateStarPickerDisplay(currentEditRating);
         renderModalWatchToggle(item);
@@ -3011,6 +2986,7 @@
         renderKeywordChips();
         renderKeywordRouletteOptions();
         renderList();
+        if (document.getElementById('page-rank-works').classList.contains('active')) renderWorkRanking();
         closeModal();
     }
 
@@ -4331,6 +4307,8 @@
         const q = !cat ? rankWorksSearch : '';
         const all = rankEntries(scope);
 
+        if (!cat && !rankWorksEdit && library.length > 0) { renderRankList(box, all); return; }
+
         if (!cat && library.length === 0) {
             box.innerHTML = `<div class="an-empty">서재가 비어있어요. 먼저 작품을 추가해주세요.</div>`;
             return;
@@ -4522,6 +4500,60 @@
     }
 
     // ----- 작품 랭킹 -----
+
+    let rankWorksTab = 'all';
+    let rankWorksEdit = false;
+
+    function toggleRankEdit() {
+        rankWorksEdit = !rankWorksEdit;
+        document.getElementById('rankEditBtn').textContent = rankWorksEdit ? '완료' : '순서 편집';
+        document.getElementById('rankEditHelp').style.display = rankWorksEdit ? '' : 'none';
+        renderWorkRanking();
+    }
+
+    function setRankTab(id) {
+        rankWorksTab = id;
+        renderWorkRanking();
+    }
+
+    function renderRankList(box, all) {
+        const groupsByTier = [...tierConfig, { id: '', name: '미분류', color: '#9ca3af' }].map(tier => {
+            const items = sortRankEntries(all.filter(e => (tierById(e.tier) ? e.tier : '') === tier.id));
+            items.forEach((e, i) => { e.rank = i + 1; });
+            return { tier, items };
+        });
+        if (rankWorksTab !== 'all' && rankWorksTab !== '_' && !tierById(rankWorksTab)) rankWorksTab = 'all';
+
+        const tab = (id, name, count) =>
+            `<button type="button" class="rk-tab${rankWorksTab === id ? ' on' : ''}" aria-pressed="${rankWorksTab === id}" data-id="${escapeHTML(id)}" onclick="setRankTab(this.dataset.id)">${escapeHTML(name)}<small>${count}</small></button>`;
+        const tabs = tab('all', '전체', all.length) +
+            groupsByTier.filter(g => g.tier.id || g.items.length).map(g => tab(g.tier.id || '_', g.tier.name, g.items.length)).join('');
+
+        const q = rankWorksSearch; // 검색 중에는 탭과 상관없이 전체에서 찾음
+        const sections = groupsByTier.map(g => {
+            const key = g.tier.id || '_';
+            if (!q && rankWorksTab !== 'all' && rankWorksTab !== key) return '';
+            const items = q ? g.items.filter(e => matchesSearchText(e.title, q)) : g.items;
+            if (!items.length) return '';
+            const rows = items.map(e => {
+                const differs = e.rating && g.tier.id && autoTierIdFromRating(e.rating) !== g.tier.id;
+                return `<button type="button" class="rk-row${g.tier.id && e.rank <= 3 ? ' top' : ''}" data-id="${escapeHTML(e.id)}" onclick="openTierSheet('work', this.dataset.id)">
+                    <b>${g.tier.id ? e.rank : '-'}</b><span>${escapeHTML(e.title)}</span>${differs ? `<small>★${e.rating}</small>` : ''}</button>`;
+            }).join('');
+            return `<section style="--tier:${g.tier.color}"><h3 class="rk-head">${escapeHTML(g.tier.name)}<small>${items.length}편</small></h3><div class="rk-list">${rows}</div></section>`;
+        }).join('');
+
+        const oldTabs = box.querySelector('.rk-tabs');
+        const scrollLeft = oldTabs ? oldTabs.scrollLeft : 0;
+        box.innerHTML = `<div class="rk-tabs">${tabs}</div>${sections || '<div class="an-empty">해당하는 작품이 없어요.</div>'}`;
+        box.querySelector('.rk-tabs').scrollLeft = scrollLeft;
+    }
+
+    function openDetailFromSheet() {
+        const id = tierSheetTarget && tierSheetTarget.id;
+        closeTierSheet();
+        if (id) openDetail(id);
+    }
 
     function renderWorkRanking() {
         renderRankBoard('work');
@@ -4719,6 +4751,7 @@
         let actions = '';
         if (e.tier) actions += `<button type="button" class="secondary" onclick="applyTierSheet('')">미분류로</button>`;
         if (!cat) {
+            actions += `<button type="button" class="secondary" onclick="openDetailFromSheet()">작품 정보</button>`;
             actions += `<button type="button" class="secondary" onclick="applyTierSheet('AUTO')">별점 기준으로 되돌리기</button>`;
         } else if (!(RANK_KW_AUTO_TABS.includes(cat) && (KEYWORD_CATEGORIES[cat] || []).includes(e.id))) {
             actions += `<button type="button" class="danger" onclick="applyTierSheet('REMOVE')">랭킹에서 빼기</button>`;

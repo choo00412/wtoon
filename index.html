@@ -9,8 +9,8 @@
     :root {
         --primary: #47799b;
         --primary-hover: #315d7a;
-        --danger: #2a5877;
-        --danger-hover: #1c435e;
+        --danger: #dc2626;
+        --danger-hover: #b91c1c;
         --success: #47799b;
         --success-hover: #326281;
         --bg-color: #f3f4f6;
@@ -899,6 +899,31 @@
     .an-details summary::-webkit-details-marker { display: none; }
     .an-details[open] { padding-bottom: 8px; }
     .an-details .an-section-sub { margin-bottom: 6px; }
+
+    /* ---------- 알림(토스트) ---------- */
+    #toast {
+        position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 2000;
+        transform: translate(-50%, 8px); width: max-content; max-width: calc(100% - 32px);
+        display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px;
+        background: #1f2937; color: #fff; font-size: 0.9rem; font-weight: 600;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    }
+    #toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    #toast.error { background: #b91c1c; }
+    #toast button { flex: none; padding: 4px 10px; font-size: 0.85rem; background: rgba(255,255,255,0.2); }
+
+    /* ---------- 좁은 화면 ---------- */
+    @media (max-width: 480px) {
+        body { padding-left: 12px; padding-right: 12px; }
+        .top-bar { padding: 0 12px; }
+        #viewModeBtn { display: none; }
+        body.wide-mode #viewModeBtn { display: inline-block; }
+        .card { padding: 18px 16px; margin-bottom: 16px; }
+        .list-item { padding: 16px 44px 16px 16px; }
+        .item-title { font-size: 1.15rem; }
+        .item-meta-row { font-size: 0.92rem; gap: 12px; }
+    }
 </style>
 </head>
 <body>
@@ -909,7 +934,7 @@
         <div class="top-bar-actions">
             <button class="secondary btn-small" id="viewModeBtn" onclick="toggleViewMode()">🖥 PC 모드</button>
             <button class="success btn-small" onclick="pushToCloud()">Upload</button>
-            <button class="danger btn-small" onclick="pullFromCloud()">Load</button>
+            <button class="secondary btn-small" onclick="pullFromCloud()">Load</button>
         </div>
     </div>
 </div>
@@ -999,10 +1024,10 @@
 
             <div class="filter-chips" id="platformChips">
                 <button class="chip active" data-platform="all" onclick="setPlatformFilter('all')">전체</button>
-                <button class="chip" data-platform="레진" onclick="setPlatformFilter('레진코믹스')">레진</button>
+                <button class="chip" data-platform="레진코믹스" onclick="setPlatformFilter('레진코믹스')">레진</button>
                 <button class="chip" data-platform="봄툰" onclick="setPlatformFilter('봄툰')">봄툰</button>
                 <button class="chip" data-platform="리디" onclick="setPlatformFilter('리디')">리디</button>
-                <button class="chip" data-platform="네웹" onclick="setPlatformFilter('네이버웹툰')">네웹</button>
+                <button class="chip" data-platform="네이버웹툰" onclick="setPlatformFilter('네이버웹툰')">네웹</button>
             </div>
 
             <div class="group-section">
@@ -1303,7 +1328,7 @@
 
                 <div class="platform-quick-import">
                     <button class="quick-import-btn quick-import-lezhin" onclick="quickClipboardImport('레진코믹스')">🔴 레진 서재 업데이트</button>
-                    <button class="quick-import-btn quick-import-bomtoon" onclick="quickClipboardImport('봄툰')">🟢 봄툰 서재 업데이트</button>
+                    <button class="quick-import-btn quick-import-bomtoon" onclick="quickClipboardImport('봄툰')">🩷 봄툰 서재 업데이트</button>
                     <button class="quick-import-btn quick-import-ridi" onclick="quickClipboardImport('리디')">🔵 리디 서재 업데이트</button>
                 </div>
                 <div class="hint" style="margin: 6px 0 14px;">각 사이트에서 북마클릿 실행 후 복사한 내용을 클립보드에서 바로 읽어와, 그 플랫폼으로 자동 추가합니다. 이미 있는 작품은 건너뛰고 새 작품만 추가돼요. (리디는 실제 소장률을 알 수 없어 새로 추가될 때 0%로 들어오고, 상세 페이지에서 직접 수정하면 돼요)</div>
@@ -1398,6 +1423,8 @@
         </div>
     </div>
 </div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <nav class="bottom-nav">
     <div class="bottom-nav-inner">
@@ -1810,18 +1837,37 @@
         `;
     }
 
+    let toastTimer = null;
+    function showToast(msg, { isError = false, actionLabel, onAction, duration = 3500 } = {}) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'show' + (isError ? ' error' : '');
+        if (actionLabel) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = actionLabel;
+            btn.onclick = () => { el.className = ''; onAction(); };
+            el.appendChild(btn);
+        }
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = ''; }, duration);
+    }
+
+    // 저장 공간이 꽉 차도 나머지 항목은 저장하고, 실패하면 알려줌
     function saveToStorage() {
-        localStorage.setItem('webtoonLib', JSON.stringify(library));
-        localStorage.setItem('webtoonGroups', JSON.stringify(groups));
-        localStorage.setItem('webtoonWishlist', JSON.stringify(wishlist));
-        localStorage.setItem('webtoonBlacklist', JSON.stringify(blacklist));
-        localStorage.setItem('webtoonTimetable', JSON.stringify(timetableData));
-        localStorage.setItem('webtoonReadingBooks', JSON.stringify(readingBooks));
-        localStorage.setItem('webtoonKeywordPresets', JSON.stringify(keywordPresets));
-        localStorage.setItem('webtoonKeywordFavorites', JSON.stringify(keywordFavorites));
-        localStorage.setItem('webtoonKeywordRank', JSON.stringify(keywordRank));
-        localStorage.setItem('webtoonKeywordRankPos', JSON.stringify(keywordRankPos));
-        localStorage.setItem('webtoonTierConfig', JSON.stringify(tierConfig));
+        const entries = {
+            webtoonLib: library, webtoonGroups: groups, webtoonWishlist: wishlist,
+            webtoonBlacklist: blacklist, webtoonTimetable: timetableData,
+            webtoonReadingBooks: readingBooks, webtoonKeywordPresets: keywordPresets,
+            webtoonKeywordFavorites: keywordFavorites, webtoonKeywordRank: keywordRank,
+            webtoonKeywordRankPos: keywordRankPos, webtoonTierConfig: tierConfig
+        };
+        let ok = true;
+        Object.entries(entries).forEach(([key, value]) => {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { ok = false; }
+        });
+        if (!ok) showToast('저장 공간이 부족해 일부가 저장되지 않았어요. 백업 후 사진이 있는 기록을 정리해주세요.', { isError: true, duration: 7000 });
+        return ok;
     }
 
     // ---------- 탭 전환 ----------
@@ -2209,6 +2255,7 @@
     }
 
     function renderGroupSelectOptions() {
+        renderBulkGroupSelect();
         const optgroup = document.getElementById('rouletteGroupOptions');
         if (groups.length === 0) {
             optgroup.innerHTML = '';
@@ -2217,8 +2264,6 @@
         }
         optgroup.style.display = '';
         optgroup.innerHTML = groups.map(g => `<option value="group:${g.id}">${escapeHTML(g.name)}</option>`).join('');
-
-        renderBulkGroupSelect();
     }
 
     function renderBulkGroupSelect() {
@@ -2403,7 +2448,7 @@
         box.innerHTML = current.map(kw => `
             <span class="kw-selected-chip">
                 ${escapeHTML(kw)}
-                <button type="button" onclick="removeModalKeyword('${kw.replace(/'/g, "\\'")}')">✕</button>
+                <button type="button" data-kw="${escapeHTML(kw)}" onclick="removeModalKeyword(this.dataset.kw)">✕</button>
             </span>
         `).join('');
     }
@@ -2680,12 +2725,32 @@
             : blacklist.map(t => `<span class="keyword-tag" data-t="${escapeHTML(t)}">#${escapeHTML(t)} <button type="button" onclick="removeFromBlacklist(this.parentElement.dataset.t)" style="border:none;background:none;color:inherit;cursor:pointer;">✕</button></span>`).join('');
     }
 
-    function deleteItem(id) {
-        library = library.filter(item => item.id !== id);
+    function refreshLibraryViews() {
         saveToStorage();
         renderGroupChips();
         renderKeywordChips();
+        renderKeywordRouletteOptions();
         renderList();
+    }
+
+    function deleteItem(id) {
+        const index = library.findIndex(item => item.id === id);
+        if (index === -1) return;
+        const [removed] = library.splice(index, 1);
+        const wasSelected = selectedIds.delete(id);
+        updateSelectionCount();
+        refreshLibraryViews();
+        showToast(`"${removed.title}" 삭제됨`, {
+            actionLabel: '되돌리기',
+            duration: 6000,
+            onAction: () => {
+                if (library.some(w => w.id === removed.id)) return;
+                library.splice(Math.min(index, library.length), 0, removed);
+                if (wasSelected && selectionMode) selectedIds.add(removed.id);
+                updateSelectionCount();
+                refreshLibraryViews();
+            }
+        });
     }
 
     function clearAll() {
@@ -3316,6 +3381,28 @@
         label.textContent = file ? file.name : '';
     }
 
+    // 긴 변 1000px 이하의 JPEG로 줄여서 저장 공간을 아낌
+    function compressImage(file, maxSide = 1000, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+            img.src = url;
+        });
+    }
+
     function addReadingEntry() {
         const book = readingBooks.find(b => b.id === currentBookId);
         if (!book) return;
@@ -3328,7 +3415,7 @@
 
         const finishEntry = (imageDataUrl) => {
             book.entries.push({ id: genId(), text, image: imageDataUrl || null, date: todayStr() });
-            saveToStorage();
+            if (!saveToStorage()) { book.entries.pop(); return; } // 입력한 글은 그대로 둠
             document.getElementById('readingEntryText').value = '';
             fileInput.value = '';
             document.getElementById('readingImageChosenLabel').textContent = '';
@@ -3337,9 +3424,8 @@
         };
 
         if (file) {
-            const reader = new FileReader();
-            reader.onload = () => finishEntry(reader.result);
-            reader.readAsDataURL(file);
+            compressImage(file).then(finishEntry)
+                .catch(() => showToast('이 사진 형식은 읽을 수 없어요. JPG나 PNG로 첨부해주세요.', { isError: true }));
         } else {
             finishEntry(null);
         }
@@ -3358,7 +3444,7 @@
     // ---------- GitHub Gist 클라우드 동기화 (수동) ----------
 
     function buildBackupPayload() {
-        return { library, groups, wishlist, timetableData, readingBooks, keywordPresets, keywordFavorites, keywordRank, keywordRankPos, tierConfig };
+        return { library, groups, wishlist, blacklist, timetableData, readingBooks, keywordPresets, keywordFavorites, keywordRank, keywordRankPos, tierConfig };
     }
 
     function applyBackupPayload(payload) {
@@ -3369,6 +3455,7 @@
             library = Array.isArray(payload.library) ? payload.library.map(item => normalizeItem({ ...item })) : [];
             groups = Array.isArray(payload.groups) ? payload.groups : [];
             wishlist = Array.isArray(payload.wishlist) ? payload.wishlist : wishlist;
+            if (Array.isArray(payload.blacklist)) blacklist = payload.blacklist;
 
             if (payload.timetableData && typeof payload.timetableData === 'object') {
                 timetableData = payload.timetableData;
@@ -3415,6 +3502,17 @@
         const el = document.getElementById('syncStatus');
         el.textContent = msg;
         el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+        showToast(msg, { isError, duration: 5000 });
+    }
+
+    // 1MB가 넘는 파일은 API가 잘라서 주므로 원본 주소(raw_url)에서 다시 읽음
+    async function readGistPayload(data) {
+        const file = data.files[GH_FILENAME];
+        if (!file) throw new Error('클라우드에 저장된 데이터가 없습니다.');
+        if (!file.truncated) return JSON.parse(file.content);
+        const res = await fetch(file.raw_url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`GitHub 오류: ${res.status}`);
+        return res.json();
     }
 
     async function createNewGist() {
@@ -3431,7 +3529,7 @@
                 body: JSON.stringify({
                     description: '웹툰 서재 동기화 데이터 (비공개)',
                     public: false,
-                    files: { [GH_FILENAME]: { content: JSON.stringify(buildBackupPayload(), null, 2) } }
+                    files: { [GH_FILENAME]: { content: JSON.stringify(buildBackupPayload()) } }
                 })
             });
             if (!res.ok) throw new Error(`GitHub 오류: ${res.status}`);
@@ -3450,6 +3548,8 @@
         const gistId = document.getElementById('gistId').value.trim();
         if (!token || !gistId) { alert('동기화/백업 탭에서 GitHub 토큰과 Gist ID를 먼저 입력해주세요.'); return; }
 
+        if (!confirm(`이 기기의 서재(${library.length}개)를 클라우드에 업로드합니다. 클라우드의 기존 데이터는 덮어써져요. 계속할까요?`)) return;
+
         try {
             const res = await fetch(`https://api.github.com/gists/${gistId}`, {
                 method: 'PATCH',
@@ -3458,7 +3558,7 @@
                     'Accept': 'application/vnd.github+json'
                 },
                 body: JSON.stringify({
-                    files: { [GH_FILENAME]: { content: JSON.stringify(buildBackupPayload(), null, 2) } }
+                    files: { [GH_FILENAME]: { content: JSON.stringify(buildBackupPayload()) } }
                 })
             });
             if (!res.ok) throw new Error(`GitHub 오류: ${res.status}`);
@@ -3483,9 +3583,7 @@
             });
             if (!res.ok) throw new Error(`GitHub 오류: ${res.status}`);
             const data = await res.json();
-            const file = data.files[GH_FILENAME];
-            if (!file) throw new Error('클라우드에 저장된 데이터가 없습니다.');
-            const cloudPayload = JSON.parse(file.content);
+            const cloudPayload = await readGistPayload(data);
 
             const result = mergeLibraryPayload(cloudPayload);
             if (!result) throw new Error('클라우드 데이터 형식을 읽을 수 없습니다.');
@@ -3499,6 +3597,7 @@
             renderWishlist();
             renderTimetable();
             renderReadingBookList();
+            renderBlacklist();
             setSyncStatus(`병합 완료! 신규 ${result.added}개, 기존 작품 ${result.updated}개 반영 (위시리스트/시간표/독서기록장도 함께 합쳤어요, 덮어쓰지 않음)`);
         } catch (e) {
             setSyncStatus('병합 실패: ' + e.message, true);
@@ -3520,9 +3619,7 @@
             });
             if (!res.ok) throw new Error(`GitHub 오류: ${res.status}`);
             const data = await res.json();
-            const file = data.files[GH_FILENAME];
-            if (!file) throw new Error('클라우드에 저장된 데이터가 없습니다.');
-            const cloudPayload = JSON.parse(file.content);
+            const cloudPayload = await readGistPayload(data);
             const cloudCount = Array.isArray(cloudPayload) ? cloudPayload.length : (cloudPayload.library || []).length;
 
             if (!confirm(`클라우드 데이터(${cloudCount}개)로 이 기기의 서재(${library.length}개)를 덮어씁니다. 계속할까요?`)) return;
@@ -3537,6 +3634,7 @@
             renderWishlist();
             renderTimetable();
             renderReadingBookList();
+            renderBlacklist();
             setSyncStatus(`가져오기 완료! (${library.length}개 작품, ${groups.length}개 그룹, 위시리스트/시간표/독서기록장 포함)`);
         } catch (e) {
             setSyncStatus('가져오기 실패: ' + e.message, true);
@@ -3606,6 +3704,7 @@
                     groupIds: remappedGroupIds,
                     memo: typeof item.memo === 'string' ? item.memo : '',
                     watchLog: Array.isArray(item.watchLog) ? item.watchLog : [],
+                    isNovel: item.isNovel === true,
                     ...(item.tier ? { tier: item.tier } : {}),
                     ...(typeof item.rankPos === 'number' ? { rankPos: item.rankPos } : {})
                 }));
@@ -3637,6 +3736,8 @@
                     existingItem.watchLog = Array.from(new Set([...existingItem.watchLog, ...item.watchLog])).sort();
                 }
 
+                if (item.isNovel === true) existingItem.isNovel = true;
+
                 // 수동으로 매긴 등급은 이 기기에 등급이 없을 때만 가져옴 (기존 수동 등급 우선)
                 if (item.tier && !existingItem.tier) {
                     existingItem.tier = item.tier === 'N' ? '_' : item.tier;
@@ -3646,6 +3747,10 @@
                 updated++;
             }
         });
+
+        if (Array.isArray(incoming.blacklist)) {
+            blacklist = Array.from(new Set([...blacklist, ...incoming.blacklist]));
+        }
 
         // 위시리스트 병합: 제목 기준으로 합치고, 둘 중 하나라도 체크되어 있으면 체크 상태 유지
         if (Array.isArray(incoming.wishlist)) {
@@ -3754,6 +3859,7 @@
         renderWishlist();
         renderTimetable();
         renderReadingBookList();
+            renderBlacklist();
         alert(`병합 완료! ${result.added}개 신규 추가, ${result.updated}개는 기존 작품에 별점/키워드/메모/그룹 정보를 합쳤습니다. 위시리스트/시간표/독서기록장도 함께 병합됐어요. (형식오류 제외: ${result.skipped}개)`);
     }
 
@@ -3785,13 +3891,14 @@
         renderWishlist();
         renderTimetable();
         renderReadingBookList();
+            renderBlacklist();
         alert('덮어쓰기가 완료되었습니다.');
     }
 
     function escapeHTML(str) {
         const div = document.createElement('div');
         div.textContent = str;
-        return div.innerHTML;
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     // =====================================================================
@@ -3846,7 +3953,7 @@
     const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
     function escAttr(s) {
-        return escapeHTML(String(s)).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return escapeHTML(String(s));
     }
 
     // scope: 'work' | 'kw:<카테고리>'
